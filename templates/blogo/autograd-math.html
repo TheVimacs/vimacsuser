@@ -1,0 +1,308 @@
+<p id="1" class="subHead-1">1. Introduction</p>
+<p class="texto blogTexto">
+Training a neural network is basically asking every single weight, "hey, if I nudge you a little, does the loss go up or down?" and then nudging it the other way. That "how much does the loss change" thing is the gradient.<br><br>
+You can derive gradients by hand (I did that for LSTMs, and my notebook still hasn't forgiven me). But the moment you change one layer, you get to derive everything again. No thanks. <b>Autograd</b> is the trick where the program remembers every operation you did, and then walks backwards through them applying the chain rule for you.<br><br>
+In this blog we'll build that idea from scratch, do the math for each operation, and then see how it actually works inside <a href="https://github.com/tensednet/tensednet">TensedNet</a>, the deep learning framework I'm writing in C++ with Python bindings.
+</p>
+
+<p id="2" class="subHead-1">2. The Math You Need (not much, promise)</p>
+<p id="2-1" class="subHead-2">2.1. Derivatives, the nudge test</p>
+<p class="texto blogTexto">
+The derivative of \( f \) at \( x \) tells you how much the output moves when you poke the input:
+$$ f'(x) = \lim_{\epsilon \to 0} \frac{f(x+\epsilon) - f(x-\epsilon)}{2\epsilon} $$
+Take \( f(x) = x^2 \) at \( x = 3 \). The derivative is \( 2x = 6 \), so nudging \( x \) by \( 0.001 \) moves the output by about \( 0.006 \).<br><br>
+You could train a network using just this formula, by poking every weight one at a time. It works, but a model with a million weights would need two million forward passes for a <b>single</b> update. You'd retire before it learns XOR. (The formula is still very useful for checking if your gradients are correct, and that's exactly what TensedNet's tests do.)
+</p>
+<p id="2-2" class="subHead-2">2.2. Chain Rule, the whole secret</p>
+<p class="texto blogTexto">
+If \( y = g(x) \) and \( L = f(y) \), then
+$$ \frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} \cdot \frac{\partial y}{\partial x} $$
+Read it like this: how much \( x \) affects \( L \) = how much \( y \) affects \( L \), times how much \( x \) affects \( y \).<br><br>
+And if \( x \) reaches \( L \) through more than one path, say through \( y_1 \) and \( y_2 \), you <b>add them up</b>:
+$$ \frac{\partial L}{\partial x} = \frac{\partial L}{\partial y_1}\frac{\partial y_1}{\partial x} + \frac{\partial L}{\partial y_2}\frac{\partial y_2}{\partial x} $$
+Keep this \( + \) in your head, it shows up in the code later as a very important <code>+=</code>.
+</p>
+
+<p id="3" class="subHead-1">3. Computational Graphs</p>
+<p class="texto blogTexto">
+Let's take one tiny neuron with a squared error loss:
+$$ L = \big(\text{relu}(xW + b) - y\big)^2 $$
+Every operation becomes a node, and the arrows show who was made from whom:
+</p>
+<pre><code>x --\
+     (@) -- p --\
+W --/            (+) -- s -- (relu) -- pred --\
+          b ----/                              (-) -- diff -- (diff * diff) -- L
+                                          y --/</code></pre>
+<p id="3-1" class="subHead-2">3.1. Forward Pass</p>
+<p class="texto blogTexto">
+Put in some numbers: \( x = [1, 2] \), \( W = [0.5, 1.0]^\top \), \( b = 0.5 \) and \( y = 1 \). Then just compute left to right:
+$$
+\begin{aligned}
+p &= xW = 1(0.5) + 2(1.0) = 2.5 \\
+s &= p + b = 3 \\
+\text{pred} &= \text{relu}(s) = 3 \\
+\text{diff} &= \text{pred} - y = 2 \\
+L &= \text{diff}^2 = 4
+\end{aligned}
+$$
+</p>
+<p id="3-2" class="subHead-2">3.2. Backward Pass</p>
+<p class="texto blogTexto">
+Now go right to left. We start with \( \frac{\partial L}{\partial L} = 1 \) (the loss affects itself exactly as much as itself, deep stuff).<br><br>
+\( L = \text{diff} \cdot \text{diff} \), so <code>diff</code> is used <b>twice</b>. Each use sends back \( 1 \cdot \text{diff} = 2 \), and we add them:
+$$ \frac{\partial L}{\partial \text{diff}} = 2 + 2 = 4 $$
+Which is just \( 2 \cdot \text{diff} \), good old power rule. The rest is passing the message backwards:
+$$
+\begin{aligned}
+\frac{\partial L}{\partial \text{pred}} &= 4 \cdot 1 = 4 \\
+\frac{\partial L}{\partial s} &= 4 \cdot \mathbb{1}[s > 0] = 4 \\
+\frac{\partial L}{\partial b} &= 4, \qquad \frac{\partial L}{\partial p} = 4 \\
+\frac{\partial L}{\partial W} &= x^\top \cdot 4 = \begin{bmatrix} 4 \\ 8 \end{bmatrix}
+\end{aligned}
+$$
+Notice that no node needs to know what the whole network looks like. Each one only takes the gradient coming from above, multiplies it with its own <b>local derivative</b>, and hands it to its parents. That's it, that's autograd. <code>:D</code><br><br>
+This right-to-left style is called <b>reverse mode</b> autodiff. We have tons of inputs (weights) and one output (loss), so one backward pass gives us <i>every</i> gradient at once. Compare that with two million forward passes.
+</p>
+
+<p id="4" class="subHead-1">4. Local Gradients of Every Op</p>
+<p class="texto blogTexto">
+So if every op knows its own backward rule, we can chain them however we like. Let \( G = \frac{\partial L}{\partial C} \) be the gradient arriving at the output \( C \). Here is everything TensedNet v0.1.0 can do.
+</p>
+<p id="4-1" class="subHead-2">4.1. Element wise: add, subtract, multiply</p>
+<p class="texto blogTexto">
+$$
+\begin{aligned}
+C = A + B &\Rightarrow \delta A = G, &\quad \delta B = G \\
+C = A - B &\Rightarrow \delta A = G, &\quad \delta B = -G \\
+C = A \odot B &\Rightarrow \delta A = G \odot B, &\quad \delta B = G \odot A
+\end{aligned}
+$$
+Here \( \delta A \) means \( \frac{\partial L}{\partial A} \), and \( \odot \) is elementwise multiplication.
+</p>
+<p id="4-2" class="subHead-2">4.2. Broadcasting</p>
+<p class="texto blogTexto">
+When you add a bias of shape \( (d) \) to a batch of shape \( (N, d) \), the same bias gets copied to all \( N \) rows. So it reaches the loss through \( N \) paths, and from 2.2 you already know what to do: add them up.
+$$ \frac{\partial L}{\partial b_j} = \sum_{i=1}^{N} G_{ij} $$
+Forget this and your gradient has the wrong shape, which is the friendly version of the bug.
+</p>
+<p id="4-3" class="subHead-2">4.3. Matrix Multiplication</p>
+<p class="texto blogTexto">
+This one looks scary but isn't. With \( C = AB \), one element of the output is
+$$ C_{ij} = \sum_{k} A_{ik} B_{kj} $$
+So \( A_{ik} \) only touches row \( i \) of \( C \), each time multiplied by \( B_{kj} \). Chain rule, summing over all the places it touched:
+$$ \frac{\partial L}{\partial A_{ik}} = \sum_j G_{ij} B_{kj} = (G B^\top)_{ik} $$
+Do the same for \( B \) and we get:
+$$\boxed{\; \delta A = G B^\top, \qquad \delta B = A^\top G \;}$$
+<code>:?</code> Can't remember which side gets the transpose? Just check the shapes. If \( A \) is \( (M, K) \) and \( B \) is \( (K, N) \), then \( G \) is \( (M, N) \), and there's only one way to get \( (M, K) \) out of \( G \) and \( B \).
+</p>
+<p id="4-4" class="subHead-2">4.4. ReLU, Sum and Mean</p>
+<p class="texto blogTexto">
+$$
+\begin{aligned}
+C = \text{relu}(A) &\Rightarrow \delta A = G \odot \mathbb{1}[A > 0] \\
+c = \sum_{i=1}^{n} A_i &\Rightarrow \delta A_i = g \\
+c = \frac{1}{n}\sum_{i=1}^{n} A_i &\Rightarrow \delta A_i = \frac{g}{n}
+\end{aligned}
+$$
+ReLU is a bouncer: positive values let the gradient through, everyone else gets nothing.
+</p>
+
+<p id="5" class="subHead-1">5. How TensedNet Does It</p>
+<p class="texto blogTexto">
+Enough theory, let's open the C++. The plan is simple: while doing the forward pass, every output tensor writes down who its parents are and how to send gradients back to them.
+</p>
+<p id="5-1" class="subHead-2">5.1. What a tensor remembers</p>
+<p class="texto blogTexto">
+A <code>Tensor</code> is just a thin handle to a <code>TensorImpl</code>, where the real stuff lives:
+</p>
+<pre><code>struct TensorImpl {
+    std::shared_ptr&lt;Storage&gt; storage;
+    int64_t offset{0};
+    std::vector&lt;int64_t&gt; shape;
+    std::vector&lt;int64_t&gt; strides;
+
+    bool requires_grad{false};
+    std::shared_ptr&lt;Storage&gt; grad_storage; // grads are just floats, no need for a whole tensor
+
+    std::function&lt;void()&gt; backward_fn;
+
+    std::vector&lt;std::shared_ptr&lt;TensorImpl&gt;&gt; parents;
+
+    TensorImpl() = default;
+};</code></pre>
+<p class="texto blogTexto">
+<code>storage</code> holds the numbers, <code>grad_storage</code> holds \( \frac{\partial L}{\partial \text{this}} \) (created only when needed), <code>parents</code> are the edges of the graph, and <code>backward_fn</code> is the local backward rule from section 4, saved as a lambda. There's no separate graph object, the tensors <i>are</i> the graph.
+</p>
+<p id="5-2" class="subHead-2">5.2. Recording an operation</p>
+<p class="texto blogTexto">
+<code>+</code>, <code>-</code> and <code>*</code> are the same thing wearing different hats, so all three go through one <code>binary_op</code>. Each of them only supplies the op and its two local derivatives:
+</p>
+<pre><code>Tensor Tensor::operator*(const Tensor&amp; other) const {
+    return binary_op(*this, other,
+        [](float a, float b) { return a * b; },
+        [](float, float b) { return b; },    // d(ab)/da = b
+        [](float a, float) { return a; });   // d(ab)/db = a
+}</code></pre>
+<p class="texto blogTexto">
+And inside <code>binary_op</code>, after computing the output, we record the backward rule:
+</p>
+<pre><code>if (out.requires_grad()) {
+    auto a = x.impl, b = y.impl;
+    // raw pointer on purpose, o owns this lambda so a shared_ptr here would never die (memory leak arc)
+    TensorImpl* o = out.impl.get();
+    o-&gt;parents = {a, b};
+    o-&gt;backward_fn = [a, b, o, ia, ib, da, db]() {
+        const float* og = o-&gt;grad_storage-&gt;ptr.get();
+        const float* ad = a-&gt;storage-&gt;ptr.get() + a-&gt;offset;
+        const float* bd = b-&gt;storage-&gt;ptr.get() + b-&gt;offset;
+        int64_t n = (int64_t)ia.size();
+        // if something was broadcasted its grads pile up in the same slot
+        if (a-&gt;requires_grad) {
+            std::vector&lt;float&gt; contrib(numel_from_shape(a-&gt;shape), 0.0f);
+            for (int64_t i = 0; i &lt; n; ++i) contrib[ia[i]] += og[i] * da(ad[ia[i]], bd[ib[i]]);
+            accumulate_grad(a, contrib.data(), (int64_t)contrib.size());
+        }
+        if (b-&gt;requires_grad) {
+            std::vector&lt;float&gt; contrib(numel_from_shape(b-&gt;shape), 0.0f);
+            for (int64_t i = 0; i &lt; n; ++i) contrib[ib[i]] += og[i] * db(ad[ia[i]], bd[ib[i]]);
+            accumulate_grad(b, contrib.data(), (int64_t)contrib.size());
+        }
+    };
+}</code></pre>
+<p class="texto blogTexto">
+<code>ia</code> and <code>ib</code> answer "which element of the input made this element of the output?". For broadcasted dimensions many outputs point to the same input, so <code>contrib[ia[i]] +=</code> is exactly the sum from 4.2, for free.<br><br>
+Also see that <code>o</code> is a raw pointer. The output owns this lambda, so if the lambda also held a <code>shared_ptr</code> to the output, they'd keep each other alive forever. Very romantic, very memory leak.
+</p>
+<p id="5-3" class="subHead-2">5.3. Accumulating gradients</p>
+<p class="texto blogTexto">
+Remember the \( + \) from 2.2? Here it is:
+</p>
+<pre><code>static void accumulate_grad(const std::shared_ptr&lt;TensorImpl&gt;&amp; node, const float* contrib, int64_t count) {
+    if (!node-&gt;grad_storage) node-&gt;grad_storage = std::make_shared&lt;Storage&gt;(count);
+    float* g = node-&gt;grad_storage-&gt;ptr.get();
+    for (int64_t i = 0; i &lt; count; ++i) g[i] += contrib[i];
+}</code></pre>
+<p class="texto blogTexto">
+If this was <code>=</code> instead of <code>+=</code>, any tensor used twice would keep only the last gradient. Your model would still "train", just badly, and you'd blame the learning rate for three days.
+</p>
+<p id="5-4" class="subHead-2">5.4. backward()</p>
+<p class="texto blogTexto">
+There is one catch. A node must not send gradients to its parents until it has received gradients from <b>all</b> of its children. Otherwise it sends a half cooked value.<br><br>
+The fix is a <b>topological sort</b>: do a DFS over the parents, push a node only after all of its parents are pushed, and then walk that list in reverse.
+</p>
+<pre><code>void Tensor::backward() {
+    if (!impl-&gt;requires_grad)
+        throw std::runtime_error("backward() on a tensor that doesn't require grad, nothing to do here");
+    if (numel() != 1)
+        throw std::runtime_error("backward() only works on a scalar loss, got " + shape_str());
+
+    // build the grpah in topological order using dfs
+    // this makes sure that before a node's backward_fn runs
+    // every node that depnds on it has alr been added to node-&gt;grad
+    std::vector&lt;TensorImpl*&gt; topo;
+    std::unordered_set&lt;TensorImpl*&gt; visited;
+
+    std::function&lt;void(const std::shared_ptr&lt;TensorImpl&gt;&amp;)&gt; build =
+        [&amp;](const std::shared_ptr&lt;TensorImpl&gt;&amp; t) {
+            if (!t || visited.count(t.get())) return;
+            visited.insert(t.get());
+            for (auto&amp; p : t-&gt;parents) build(p);
+            topo.push_back(t.get());
+        };
+    build(impl);
+
+    // wipe old grads of the in-between nodes, otherwise calling backward() twice double counts them
+    // leafs keep theirs, thats what zero_grad is for
+    for (auto* node : topo)
+        if (node-&gt;backward_fn) node-&gt;grad_storage.reset();
+
+    // start this tensor's grad with 1s (dL/dL = 1)
+    impl-&gt;grad_storage = std::make_shared&lt;Storage&gt;(numel());
+    std::fill(impl-&gt;grad_storage-&gt;ptr.get(), impl-&gt;grad_storage-&gt;ptr.get() + numel(), 1.0f);
+
+    for (auto it = topo.rbegin(); it != topo.rend(); ++it) {
+        if ((*it)-&gt;backward_fn) (*it)-&gt;backward_fn();
+    }
+}</code></pre>
+<p class="texto blogTexto">
+Two more things going on here:<br>
+1. <code>backward()</code> only accepts a scalar, because "gradient of the loss" needs the loss to be one number.<br>
+2. Gradients of in-between nodes are wiped before every run, so calling it twice doesn't double count them. Leaf tensors (your weights) keep accumulating until you call <code>zero_grad()</code>.
+</p>
+
+<p id="6" class="subHead-1">6. Running It</p>
+<p class="texto blogTexto">
+Let's feed TensedNet the exact neuron from section 3 and see if it agrees with our hand math:
+</p>
+<pre><code>import tensednet as tn
+
+x = tn.Tensor([[1, 2]])
+W = tn.Tensor([[0.5], [1.0]], requires_grad=True)
+b = tn.Tensor([0.5], requires_grad=True)
+y = tn.Tensor([[1]])
+
+pred = (x @ W + b).relu()
+diff = pred - y
+loss = (diff * diff).mean()
+loss.backward()
+
+print("loss  :", loss.item())
+print("W.grad:", W.grad.ravel())
+print("b.grad:", b.grad)
+
+# one step of gradient descent by hand
+W.add_(W.grad, -0.1)
+b.add_(b.grad, -0.1)
+diff = (x @ W + b).relu() - y
+print("new loss:", (diff * diff).mean().item())</code></pre>
+<p class="texto blogTexto">
+Output:
+</p>
+<pre><code>loss  : 4.0
+W.grad: [4. 8.]
+b.grad: [4.]
+new loss: 0.1600000262260437</code></pre>
+<p class="texto blogTexto">
+Loss 4, gradients \( [4, 8] \) and \( 4 \), same as what we got by hand. And one step against the gradient already brings the loss way down. Lessgoo! :)
+</p>
+<p id="6-1" class="subHead-2">6.1. Training XOR</p>
+<p class="texto blogTexto">
+Stack a few layers, put it in a loop and you have a neural net learning XOR:
+</p>
+<pre><code>import tensednet as tn
+from tensednet import nn, optim
+
+tn.manual_seed(42)
+
+x = tn.Tensor([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = tn.Tensor([[0], [1], [1], [0]])
+
+model = nn.Sequential(nn.Linear(2, 16), nn.ReLU(), nn.Linear(16, 1))
+opt = optim.SGD(model.parameters(), lr=0.1)
+
+for epoch in range(2000):
+    loss = nn.mse_loss(model(x), y)
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+
+    if epoch % 200 == 0:
+        print(f"epoch {epoch:4d}  loss {loss.item():.6f}")
+
+print("predictions:", model(x).data.round(2).ravel())</code></pre>
+<p class="texto blogTexto">
+The order matters: forward builds a fresh graph, <code>zero_grad()</code> clears the old weight gradients, <code>backward()</code> fills new ones and <code>step()</code> does \( w \leftarrow w - \eta \, \frac{\partial L}{\partial w} \). The update itself is not recorded in the graph, we don't want to backprop through our own optimizer (not today, at least).
+</p>
+
+<p id="7" class="subHead-1">7. What's Missing</p>
+<p class="texto blogTexto">
+It's v0.1.0, so let's be honest:<br>
+- Gradients are plain floats and not tensors, so no higher order derivatives.<br>
+- The DFS is recursive, so a ridiculously deep graph could overflow the stack.<br>
+- There is no <code>no_grad</code> yet, so inference also builds a graph.<br>
+- If you modify a tensor in place between forward and backward, you get wrong gradients and no warning.<br><br>
+All of these are fun problems for later versions.<br><br>
+Thanks for reading till the end, you absolute legend!<br>Your gradients have safely reached the first paragraph. <code>(•̀ᴗ•́)و</code><br>Until next time, happy learning!
+</p>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>

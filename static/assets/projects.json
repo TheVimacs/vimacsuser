@@ -1,5 +1,23 @@
 [
   {
+    "title": "TensedNet: A deep learning framework from scratch in C++",
+    "description": "My attempt at building a deep learning framework from the ground up in C++ with Python bindings through pybind11. It comes with a Tensor class, reverse mode autograd, broadcasting, matrix multiplication and basic layers like Linear and ReLU, enough to train a small neural network with SGD.",
+    "links": {
+      "web": null,
+      "github": "https://github.com/tensednet/tensednet",
+      "youtube": null
+    }
+  },
+  {
+    "title": "VinMail: Bash-ing out an email",
+    "description": "An interactive CLI mail client written entirely in Bash on top of msmtp. It handles multiple accounts, attachments, replies from .eml files, drafts and GPG signing, all from a terminal menu. No mail daemon and no GUI needed.",
+    "links": {
+      "web": null,
+      "github": "https://github.com/VintellX/vinmail",
+      "youtube": null
+    }
+  },
+  {
     "title": "VeriVoice: Enhanced Audio Deepfake Detection with Depthwise Frequency Convolutions",
     "description": "Implementations of a Graph-Enhanced Audio Transformer for detecting deepfake audio. This project includes a novel approach using depthwise frequency convolutions to enhance the model's performance.",
     "links": {

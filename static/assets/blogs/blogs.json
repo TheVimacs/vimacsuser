@@ -1,5 +1,15 @@
 [
   {
+    "title": "Chain Rule Goes Brrr: How Autograd Works in TensedNet",
+    "description": "Autograd from scratch: the chain rule, computational graphs, the math behind each op, and how TensedNet implements it in C++.",
+    "id": "autograd-math",
+    "info": {
+        "date": "July 16, 2026",
+        "readtime": "12 min read",
+        "tags": ["Autograd", "Neural-Networks", "TensedNet", "Machine-Learning", "Math-Facts"]
+    }
+  },
+  {
     "title": "RNNs Ghosted, LSTMs Goated: The Math Behind It",
 	"description": "This blog explains the math behind LSTMs from scratch and shows how they solve the vanishing and exploding gradient problem in vanilla RNNs. Including the intuition behind the equations along with the implementation in Python.", 
 	"id": "lstm-math",
