@@ -1,5 +1,15 @@
 [
   {
+    "title": "My Tensors Never Died: Hunting a shared_ptr Cycle in TensedNet",
+    "description": "How a lambda that captured its own output created a shared_ptr cycle and leaked my entire autograd graph, how I caught it with memory growth, a weak_ptr spy and LeakSanitizer, and the three-line fix.",
+    "id": "shared-ptr-leak",
+    "info": {
+        "date": "July 26, 2026",
+        "readtime": "9 min read",
+        "tags": ["C++", "Memory-Leaks", "TensedNet", "Debugging"]
+    }
+  },
+  {
     "title": "Chain Rule Goes Brrr: How Autograd Works in TensedNet",
     "description": "Autograd from scratch: the chain rule, computational graphs, the math behind each op, and how TensedNet implements it in C++.",
     "id": "autograd-math",
