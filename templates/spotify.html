@@ -1,35 +1,12 @@
 {% extends "base.html" %}
 {% block title %}VintellX | Spotify{% endblock %}
-{% block description %}What Vinayak Pandey (VintellX) is listening to on Spotify right now, or the last thing he played.{% endblock %}
+{% block description %}What Vinayak Pandey (VintellX) is listening to on Spotify right now.{% endblock %}
 {% block content %}
 			<h1 class="display">Spotify Playing</h1>
 			<p class="texto"> I listen to lots of music and I like to share it with others :)</p>
 			<br>
-			<div class="row cool-a">
-				<div class="col-2 hideonmobile">
-				</div>
-				<div class="col-4">
-					{% if song.image %}
-					<img src="{{ song.image }}" alt="Album cover of {{ song.song }}" width="271" height="271">
-					{% else %}
-					<img src="{{ url_for('static', filename='assets/xdimg.png') }}" alt="Spotify Playing" width="200" height="200">
-					{% endif %}
-				</div>
-				<div class="col-5">
-					{% if song.song %}
-					{% if song.status == 'last_played' %}
-					<h4 class="song-ln">Not playing right now, but the last thing <b>Vin</b> played was:</h4>
-					{% endif %}
-					<h2 class="song-title">Song: <a href="{{ song.songLink }}" style="text-decoration: None;">{{ song.song }}</a></h2>
-					<h3 class="song-artist">Artist: <a href="{{ song.artistLink }}" style="text-decoration: None;">{{ song.artist }}</a></h3>
-					<h4 class="song-ln">Duration: {{ song.duration }}</h4>
-					{% elif song.status == 'episode' %}
-					<br><br><br><h3 class="nosong"><b>Vin</b> is listening to podcasts ;)</h3>
-					{% elif song.status == 'down' %}
-					<br><br><br><h3 class="nosong">Spotify ghosted me, try again in a bit :(</h3>
-					{% else %}
-					<br><br><br><h3 class="nosong"><b>Vin</b> ain't listening to anything :(</h3>
-					{% endif %}
-				</div>
+			{# this part gets swapped by script.js every 15s, so the page follows me song to song #}
+			<div id="nowplaying" data-src="{{ url_for('spotifyNow') }}">
+				{% include "spotify_now.html" %}
 			</div>
 {% endblock %}

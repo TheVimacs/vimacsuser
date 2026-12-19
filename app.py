@@ -4,7 +4,7 @@
 import os
 import json
 from datetime import date
-from flask import Flask, render_template, abort, url_for, Response
+from flask import Flask, render_template, abort, url_for, Response, make_response
 from markupsafe import Markup
 from xdspotify import nowPlaying
 from blogo import BASEDIR, load_json, load_blogs, find_blog, tags_count, iso_date
@@ -98,9 +98,20 @@ def projects():
     return render_template('projects.html', projects=data, total=web + github + youtube,
                            github=github, web=web, youtube=youtube)
 
+# never cached by the browser or whatever sits in front of the site, a "now playing" that's an hour old is a lie
+def nocache(html):
+    resp = make_response(html)
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
 @app.route('/spotify')
 def spotify():
-    return render_template('spotify.html', song=nowPlaying())
+    return nocache(render_template('spotify.html', song=nowPlaying()))
+
+# just the song part, that's what the page asks for every 15s
+@app.route('/spotify/now')
+def spotifyNow():
+    return nocache(render_template('spotify_now.html', song=nowPlaying()))
 
 @app.route('/robots.txt')
 def robots():

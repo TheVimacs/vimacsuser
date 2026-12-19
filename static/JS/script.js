@@ -29,6 +29,19 @@ document.addEventListener("click", e => {
 	).finally(() => setTimeout(() => btn.textContent = "copy", 1500));
 });
 
+// spotify page: ask again every 15s so it follows me from song to song without anyone hitting refresh
+const nowBox = document.getElementById("nowplaying");
+if (nowBox) {
+	let last = null;
+	setInterval(() => {
+		if (document.hidden) return;  // nobody is looking, don't bother spotify
+		fetch(nowBox.dataset.src, { cache: "no-store" })
+			.then(r => r.ok ? r.text() : null)
+			.then(html => { if (html && html !== last) { nowBox.innerHTML = html; last = html; } })
+			.catch(() => {});  // wifi blip, try again next time
+	}, 15000);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
 	const heads = document.querySelectorAll(".subHead-1, .subHead-2, .subHead-3");
 	const toc = document.getElementById("toc");

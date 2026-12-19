@@ -1,0 +1,22 @@
+				<div class="row cool-a">
+					<div class="col-2 hideonmobile">
+					</div>
+					<div class="col-4">
+						{% if song.image %}
+						<img src="{{ song.image }}" alt="Album cover of {{ song.song }}" width="271" height="271">
+						{% else %}
+						<img src="{{ url_for('static', filename='assets/xdimg.png') }}" alt="Spotify Playing" width="200" height="200">
+						{% endif %}
+					</div>
+					<div class="col-5">
+						{% if song.song %}
+						<h2 class="song-title">Song: <a href="{{ song.songLink }}" style="text-decoration: None;">{{ song.song }}</a></h2>
+						<h3 class="song-artist">Artist: <a href="{{ song.artistLink }}" style="text-decoration: None;">{{ song.artist }}</a></h3>
+						<h4 class="song-ln">Duration: {{ song.duration }}</h4>
+						{% elif song.status == 'episode' %}
+						<br><br><br><h3 class="nosong"><b>Vin</b> is listening to podcasts ;)</h3>
+						{% else %}
+						<br><br><br><h3 class="nosong"><b>Vin</b> ain't listening to anything :(</h3>
+						{% endif %}
+					</div>
+				</div>
