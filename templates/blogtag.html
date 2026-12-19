@@ -26,7 +26,7 @@
 						<h4 class="display2"> #Tags </h4>
 						<ul class="btn-ul">
 							{% for t, count in tags.items() %}
-							<li class="inlineblock"><a class="button3 button-small button-mobile" href="{{ url_for('blogTag', tag=t) }}">{{ t }} {{ count }}</a></li>
+							<li class="inlineblock"><a class="button3 button-small button-mobile{% if t == tagItem %} is-current{% endif %}" href="{{ url_for('blogTag', tag=t) }}"{% if t == tagItem %} aria-current="page"{% endif %}>{{ t }} {{ count }}</a></li>
 							{% endfor %}
 						</ul>
 					</div>

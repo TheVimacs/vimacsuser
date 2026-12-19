@@ -31,7 +31,8 @@ def nothere(e):
 @app.route('/index')
 @app.route('/')
 def index():
-    return render_template('index.html')
+    # blogs.json is newest first, so [0] is the latest. home shows it so the site doesn't look dead
+    return render_template('index.html', latest=load_blogs()[0])
 
 @app.route('/blog')
 def blog():
@@ -60,6 +61,11 @@ def blogo(blog_id):
     if blog is None:
         abort(404)
     body, hasmath = post_body(blog_id)
+    # blogs.json is newest first, so the one before me is newer and the one after is older
+    allblogs = load_blogs()
+    i = allblogs.index(blog)
+    newer = allblogs[i - 1] if i > 0 else None
+    older = allblogs[i + 1] if i + 1 < len(allblogs) else None
     # for google, so my posts show up as posts and not as "some page"
     ldjson = json.dumps({
         "@context": "https://schema.org",
@@ -73,7 +79,7 @@ def blogo(blog_id):
     }).replace('</', '<\\/')
     return render_template('blogbase.html', body=body, hasmath=hasmath, title=blog['title'], description=blog['description'],
                            date=blog['info']['date'], readtime=blog['info']['readtime'],
-                           tags=blog['info']['tags'], ldjson=ldjson)
+                           tags=blog['info']['tags'], ldjson=ldjson, newer=newer, older=older)
 
 @app.route('/blog/tags/<tag>')
 def blogTag(tag):
@@ -84,7 +90,9 @@ def blogTag(tag):
 
 @app.route('/pubkey')
 def pubkey():
-    return render_template('pubkey.html')
+    # the key itself goes on the page as text (the old <embed> was tiny and phones just refused to show it)
+    with open(os.path.join(BASEDIR, 'static/assets/pubkey/VintellX-PubKey.txt')) as f:
+        return render_template('pubkey.html', key=f.read().strip())
 
 @app.route('/projects')
 def projects():

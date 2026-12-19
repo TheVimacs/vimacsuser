@@ -25,22 +25,14 @@
 						{% for project in projects %}
 						<li class="proj-li"> <p class="project-title cool-a"> {{ project.title }} </p>
 							<p class="project-desc"><i> {{ project.description }} </i></p>
-							<p class="project-links cool-a">
-								{% if project.links.youtube %}
-								[<a href="{{ project.links.youtube }}">Youtube</a>]
+							<p class="project-links">
+								{% for key, label in [('youtube', 'Youtube'), ('web', 'Web'), ('github', 'Github')] %}
+								{% if project.links[key] %}
+								<a class="button3 button-small" href="{{ project.links[key] }}">{{ label }}</a>
 								{% else %}
-								[<s>Youtube</s>]
+								<span class="button3 button-small chip-off"><s>{{ label }}</s></span>
 								{% endif %}
-								{% if project.links.web %}
-								[<a href="{{ project.links.web }}">Web</a>]
-								{% else %}
-								[<s>Web</s>]
-								{% endif %}
-								{% if project.links.github %}
-								[<a href="{{ project.links.github }}">Github</a>]
-								{% else %}
-								[<s>Github</s>]
-								{% endif %}
+								{% endfor %}
 							</p>
 						</li>
 						{% endfor %}

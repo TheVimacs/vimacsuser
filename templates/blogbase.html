@@ -11,12 +11,37 @@
     {% endif %}
 {% endblock %}
 {% block content %}
+			<div id="progress" aria-hidden="true"></div>
 			<h2 class="display"><a class="texto" style="text-decoration:none;" href="{{ url_for('blog') }}"> << Back to Blog </a></h2>
 			<div class="row">
 				<div class="col-8">
 					<p class="blogInfo">{{ date }}; {{ readtime }}</p>
 					<h1 class="blogTitle">{{ title }}</h1>
+					{# phones don't get the sidebar, so the tags and the toc show up here instead #}
+					<ul class="btn-ul mobileonly">
+						{% for tagItem in tags %}
+						<li class="inlineblock"><a class="button3 button-small" href="{{ url_for('blogTag', tag=tagItem) }}">{{ tagItem }}</a></li>
+						{% endfor %}
+					</ul>
+					<details class="mobiletoc">
+						<summary>On this page</summary>
+						<ul class="toc cool-a"></ul>
+					</details>
 					{{ body }}
+					<nav class="postnav" aria-label="More posts">
+						{% if newer %}
+						<a class="postnav-newer" href="{{ url_for('blogo', blog_id=newer.id) }}">
+							<span class="postnav-label">Newer post</span>
+							<span class="postnav-title">{{ newer.title }}</span>
+						</a>
+						{% endif %}
+						{% if older %}
+						<a class="postnav-older" href="{{ url_for('blogo', blog_id=older.id) }}">
+							<span class="postnav-label">Older post</span>
+							<span class="postnav-title">{{ older.title }}</span>
+						</a>
+						{% endif %}
+					</nav>
 				</div>
 				<div class="col-1 hideonmobile"></div>
 				<div class="col-3 hideonmobile">
@@ -32,4 +57,7 @@
 					</div>
 				</div>
 			</div>
+			<button type="button" id="totop" class="totop" aria-label="Back to top" hidden>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>
+			</button>
 {% endblock %}

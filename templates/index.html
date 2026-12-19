@@ -18,10 +18,20 @@
     </script>
 {% endblock %}
 {% block content %}
-			<div class="row">
-				<div class="col-4">
-					<img src="{{ url_for('static', filename='assets/Vin.jpg') }}" alt="Vinayak Pandey" width="200" height="200">
-					<h1 class="display">Vinayak Pandey</h1>
+			<section class="hero">
+				<div class="hero-text">
+					<h1 class="hero-name">Vinayak<br>Pandey</h1>
+					<p class="texto hero-bio">I am a final-year B.Tech student in Computer Science and Engineering with a keen interest in Deep Learning and Artificial Intelligence. I am especially interested in the mathematical underpinnings of neural networks and how theoretical concepts are implemented in working models.</p>
+					<p class="texto">Areas of Interest:</p>
+					<ul class="btn-ul">
+						<li class="inlineblock button4">Convolutional Neural Networks</li>
+						<li class="inlineblock button4">Recurrent Neural Networks</li>
+						<li class="inlineblock button4">Graph Neural Networks</li>
+						<li class="inlineblock button4">Reinforcement Learning</li>
+					</ul>
+				</div>
+				<aside class="hero-side">
+					<img class="avatar" src="{{ url_for('static', filename='assets/Vin.jpg') }}" alt="Vinayak Pandey" width="200" height="250">
 					<p class="mail">vin {at} vintellx {dot} com</p>
 					<p class="mail">&lt;full name&gt; {dot} 2022 {at} vitbhopal {dot} ac {dot} in</p>
 					<p class="socials">
@@ -31,17 +41,23 @@
 						<a href="https://www.youtube.com/@VintellX" class="button1 button-small button-mobile">YouTube</a>
 						<a href="https://discordapp.com/users/1425994393193545758" class="button1 button-small button-mobile">Discord</a>
 					</p>
-				</div>
-				<div class="col-8">
-					<h1 class="display">About Me</h1>
-					<p class="texto">I am a final-year B.Tech student in Computer Science and Engineering with a keen interest in Deep Learning and Artificial Intelligence. I am especially interested in the mathematical underpinnings of neural networks and how theoretical concepts are implemented in working models.</p>
-					<p class="texto">Areas of Interest:</p>
-					<ol class="texto">
-						<li> Convolutional Neural Networks </li>
-						<li> Recurrent Neural Networks </li>
-						<li> Graph Neural Networks </li>
-						<li> Reinforcement Learning </li>
-					</ol>
-				</div>
+				</aside>
+			</section>
+			{# a loss curve, because what else would the divider on my site be. dots are the gradient descent steps, the last ones barely move #}
+			<svg class="curve" viewBox="0 0 1100 70" aria-hidden="true" focusable="false">
+				<path pathLength="1" d="M0 8.0 L 20 13.8 L 40 18.9 L 60 23.5 L 80 27.5 L 100 31.1 L 120 34.3 L 140 37.2 L 160 39.7 L 180 42.0 L 200 44.0 L 220 45.7 L 240 47.3 L 260 48.7 L 280 50.0 L 300 51.1 L 320 52.1 L 340 53.0 L 360 53.7 L 380 54.4 L 400 55.1 L 420 55.6 L 440 56.1 L 460 56.5 L 480 56.9 L 500 57.3 L 520 57.6 L 540 57.8 L 560 58.1 L 580 58.3 L 600 58.5 L 620 58.6 L 640 58.8 L 660 58.9 L 680 59.0 L 700 59.2 L 720 59.2 L 740 59.3 L 760 59.4 L 780 59.5 L 800 59.5 L 820 59.6 L 840 59.6 L 860 59.7 L 880 59.7 L 900 59.7 L 920 59.8 L 940 59.8 L 960 59.8 L 980 59.8 L 1000 59.9 L 1020 59.9 L 1040 59.9 L 1060 59.9 L 1080 59.9 L 1100 59.9"/>
+				<circle cx="24" cy="14.8" r="7"/>
+		<circle cx="110" cy="32.8" r="6"/>
+		<circle cx="215" cy="45.3" r="5"/>
+		<circle cx="340" cy="53.0" r="4"/>
+		<circle cx="500" cy="57.3" r="3"/>
+		<circle cx="700" cy="59.2" r="3"/>
+		<circle cx="960" cy="59.8" r="3"/>
+			</svg>
+			<div class="latest">
+				<h2 class="display2">Latest post</h2>
+				<p class="blog-title"><a href="{{ url_for('blogo', blog_id=latest.id) }}">{{ latest.title }}</a></p>
+				<p class="blog-desc"><i>{{ latest.description }}</i></p>
+				<p class="blog-info">{{ latest.info.date }}; {{ latest.info.readtime }}</p>
 			</div>
 {% endblock %}

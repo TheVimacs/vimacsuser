@@ -44,62 +44,68 @@ if (nowBox) {
 
 document.addEventListener("DOMContentLoaded", () => {
 	const heads = document.querySelectorAll(".subHead-1, .subHead-2, .subHead-3");
-	const toc = document.getElementById("toc");
 	if (!heads.length) return;  // not a blog post, nothing to do
 
-	// table of contents, built straight from the headings. one pass, levels nest by themselves
-	const parents = {};  // level -> the last <li> seen at that level, new children go inside it
-	const linkOf = {};   // heading id -> its toc link, for the highlight below
-	heads.forEach(h => {
-		const level = +h.className.match(/subHead-(\d)/)[1];
-		const li = document.createElement("li");
-		li.className = "toc-itemo";
-		const toggler = document.createElement("span");
-		toggler.className = "tocToggler";
-		toggler.textContent = "[]";
-		const a = document.createElement("a");
-		a.href = "#" + h.id;
-		a.textContent = h.textContent;
-		li.append(toggler, a);
-		linkOf[h.id] = a;
+	// table of contents, built straight from the headings. one pass, levels nest by themselves.
+	// there are two of them on a post (sidebar for desktop, a dropdown for phones) so this runs once per .toc
+	const linkOf = {};  // heading id -> its toc links (one per toc), for the "you are here" highlight below
+	document.querySelectorAll(".toc").forEach(toc => {
+		const parents = {};  // level -> the last <li> seen at that level, new children go inside it
+		heads.forEach(h => {
+			const level = +h.className.match(/subHead-(\d)/)[1];
+			const li = document.createElement("li");
+			li.className = "toc-itemo";
+			const toggler = document.createElement("span");
+			toggler.className = "tocToggler";
+			toggler.textContent = "[]";
+			const a = document.createElement("a");
+			a.href = "#" + h.id;
+			a.textContent = h.textContent;
+			li.append(toggler, a);
+			(linkOf[h.id] = linkOf[h.id] || []).push(a);
 
-		const parent = parents[level - 1];
-		if (!parent) {
-			toc.appendChild(li);
-		} else {
-			let sub = parent.querySelector(":scope > .toc-listo");
-			if (!sub) {
-				sub = document.createElement("ul");
-				sub.className = "toc-listo";
-				parent.appendChild(sub);
-				// it has kids now, so the [] becomes a real clickable [x]
-				const pt = parent.querySelector(":scope > .tocToggler");
-				pt.textContent = "[x]";
-				pt.tabIndex = 0;
-				pt.setAttribute("role", "button");
-				pt.setAttribute("aria-expanded", "true");
-				const flip = () => {
-					const closed = sub.classList.toggle("closed");
-					pt.textContent = closed ? "[]" : "[x]";
-					pt.setAttribute("aria-expanded", !closed);
-				};
-				pt.addEventListener("click", flip);
-				pt.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+			const parent = parents[level - 1];
+			if (!parent) {
+				toc.appendChild(li);
+			} else {
+				let sub = parent.querySelector(":scope > .toc-listo");
+				if (!sub) {
+					sub = document.createElement("ul");
+					sub.className = "toc-listo";
+					parent.appendChild(sub);
+					// it has kids now, so the [] becomes a real clickable [x]
+					const pt = parent.querySelector(":scope > .tocToggler");
+					pt.textContent = "[x]";
+					pt.tabIndex = 0;
+					pt.setAttribute("role", "button");
+					pt.setAttribute("aria-expanded", "true");
+					const flip = () => {
+						const closed = sub.classList.toggle("closed");
+						pt.textContent = closed ? "[]" : "[x]";
+						pt.setAttribute("aria-expanded", !closed);
+					};
+					pt.addEventListener("click", flip);
+					pt.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+				}
+				sub.appendChild(li);
 			}
-			sub.appendChild(li);
-		}
-		parents[level] = li;
-		parents[level + 1] = undefined;
+			parents[level] = li;
+			parents[level + 1] = undefined;
+		});
 	});
 
+	// picking something in the phone dropdown should close it, or it just sits on top of the section you jumped to
+	const mobiletoc = document.querySelector(".mobiletoc");
+	if (mobiletoc) mobiletoc.addEventListener("click", e => { if (e.target.closest("a")) mobiletoc.open = false; });
+
 	// "you are here" in the toc while scrolling
-	let current = null;
+	let current = [];
 	const spy = new IntersectionObserver(entries => {
 		entries.forEach(en => {
 			if (!en.isIntersecting) return;
-			if (current) current.classList.remove("current");
+			current.forEach(a => a.classList.remove("current"));
 			current = linkOf[en.target.id];
-			current.classList.add("current");
+			current.forEach(a => a.classList.add("current"));
 		});
 	}, { rootMargin: "-130px 0px -70% 0px" });
 	heads.forEach(h => spy.observe(h));
@@ -113,4 +119,19 @@ document.addEventListener("DOMContentLoaded", () => {
 		a.setAttribute("aria-label", "Link to this section");
 		h.appendChild(a);
 	});
+
+	// thin bar at the very top = how much of the post is behind you. back to top button shows up once you're properly down the page
+	const progress = document.getElementById("progress");
+	const totop = document.getElementById("totop");
+	let ticking = false;
+	const onScroll = () => {
+		ticking = false;
+		const max = document.documentElement.scrollHeight - window.innerHeight;
+		progress.style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`;
+		totop.hidden = window.scrollY < 900;
+	};
+	// scroll fires like crazy, only do the maths once per frame
+	window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+	totop.addEventListener("click", () => window.scrollTo({ top: 0 }));
+	onScroll();
 });

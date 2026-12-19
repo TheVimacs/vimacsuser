@@ -5,9 +5,8 @@
 			<h3 class="display"> GPG Public Key </h3>
 			<p class="texto">I usually sign my commits and emails with this key. You can download it from the links below or view it here.</p>
 			<p class="texto gpgtexto cool-a"> <a href="{{ url_for('static', filename='assets/pubkey/VintellX-PubKey.asc') }}">[Download asc file]</a> <a href="{{ url_for('static', filename='assets/pubkey/VintellX-PubKey.gpg') }}">[Download gpg file]</a> </p>
-			<div class="row">
-				<div class="col-5">
-					<embed src="{{ url_for('static', filename='assets/pubkey/VintellX-PubKey.txt') }}" type="text/plain" width="100%" height="700" title="GPG public key">
-				</div>
+			<div class="codebox keybox">
+				<div class="codebar"><span class="codelang">GPG public key</span><button type="button" class="copybtn">copy</button></div>
+				<pre tabindex="0"><code>{{ key }}</code></pre>
 			</div>
 {% endblock %}
