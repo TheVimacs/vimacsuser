@@ -18,95 +18,86 @@ document.getElementById("dark-mode-toggle").addEventListener("click", () => {
 	try { localStorage.setItem("theme", newTheme); } catch (e) {}
 });
 
-document.addEventListener('DOMContentLoaded', function() {
-    const toc = document.getElementById('toc');
-    if (!toc) return;  // not a blog page, nothing to do
-    const subHeads1 = document.querySelectorAll('.subHead-1');
+// copy button on code blocks, one listener for all of them
+document.addEventListener("click", e => {
+	const btn = e.target.closest(".copybtn");
+	if (!btn) return;
+	const code = btn.closest(".codebox").querySelector("code").innerText;
+	navigator.clipboard.writeText(code).then(
+		() => btn.textContent = "copied!",
+		() => btn.textContent = "nope :("
+	).finally(() => setTimeout(() => btn.textContent = "copy", 1500));
+});
 
-    subHeads1.forEach(function(subHead1) {
-        const li1 = document.createElement('li');
-        li1.classList.add('toc-itemo', 'tocSick');
-        const tocToggler = document.createElement('span');
-        tocToggler.textContent = '[x]';
-        tocToggler.classList.add('tocToggler');
-        li1.appendChild(tocToggler);
-        const a1 = document.createElement('a');
-        a1.href = '#' + subHead1.id;
-        a1.textContent = subHead1.textContent;
-        li1.appendChild(a1);
-        const subHeads2listo = document.createElement('ul');
-        subHeads2listo.classList.add('toc-listo');
-        let nextElement = subHead1.nextElementSibling;
-        
-        while (nextElement && !nextElement.classList.contains('subHead-1')) {
-            if (nextElement.classList.contains('subHead-2')) {
-                const li2 = document.createElement('li');
-                li2.classList.add('toc-itemo', 'tocSick');
-                const tocToggler2 = document.createElement('span');
-                tocToggler2.textContent = '[x]';
-                tocToggler2.classList.add('tocToggler');
-                li2.appendChild(tocToggler2);
-                const a2 = document.createElement('a');
-                a2.href = '#' + nextElement.id;
-                a2.textContent = nextElement.textContent;
-                li2.appendChild(a2);
-                const subHeads3listo = document.createElement('ul');
-                subHeads3listo.classList.add('toc-listo');
-                let nextSubElement = nextElement.nextElementSibling;
-                
-                while (nextSubElement && !nextSubElement.classList.contains('subHead-1') && !nextSubElement.classList.contains('subHead-2')) {
-                    if (nextSubElement.classList.contains('subHead-3')) {
-                        const li3 = document.createElement('li');
-                        li3.classList.add('toc-itemo');
-                        const tocToggler3 = document.createElement('span');
-                        tocToggler3.textContent = '[]';
-                        tocToggler3.classList.add('tocToggler');
-                        li3.appendChild(tocToggler3);
-                        const a3 = document.createElement('a');
-                        a3.href = '#' + nextSubElement.id;
-                        a3.textContent = nextSubElement.textContent;
-                        li3.appendChild(a3);
-                        subHeads3listo.appendChild(li3);
-                    }
-                    nextSubElement = nextSubElement.nextElementSibling;
-                }
-                
-                if (subHeads3listo.children.length > 0) {
-                    li2.appendChild(subHeads3listo);
-                } else {
-                    tocToggler2.textContent = '[]';
-                }
-                
-                subHeads2listo.appendChild(li2);
-            }
-            nextElement = nextElement.nextElementSibling;
-        }
-        
-        if (subHeads2listo.children.length > 0) {
-            li1.appendChild(subHeads2listo);
-        } else {
-            tocToggler.textContent = '[]';
-        }
-        toc.appendChild(li1);
-    });
+document.addEventListener("DOMContentLoaded", () => {
+	const heads = document.querySelectorAll(".subHead-1, .subHead-2, .subHead-3");
+	const toc = document.getElementById("toc");
+	if (!heads.length) return;  // not a blog post, nothing to do
 
-    document.querySelectorAll('.tocToggler').forEach(function(icon) {
-        icon.addEventListener('click', function(event) {
-            event.stopPropagation();
-            const tocItem = this.parentNode;
-            const subList = tocItem.querySelector('.toc-listo');
-            
-            if (subList) {
-                if (subList.style.display === 'block') {
-                    subList.style.display = 'none';
-                    this.textContent = '[]';
-                } else {
-                    subList.style.display = 'block';
-                    this.textContent = '[x]';
-                }
-            } else {
-                this.textContent = this.textContent === '[]' ? '[x]' : '[]';
-            }
-        });
-    });
+	// table of contents, built straight from the headings. one pass, levels nest by themselves
+	const parents = {};  // level -> the last <li> seen at that level, new children go inside it
+	const linkOf = {};   // heading id -> its toc link, for the highlight below
+	heads.forEach(h => {
+		const level = +h.className.match(/subHead-(\d)/)[1];
+		const li = document.createElement("li");
+		li.className = "toc-itemo";
+		const toggler = document.createElement("span");
+		toggler.className = "tocToggler";
+		toggler.textContent = "[]";
+		const a = document.createElement("a");
+		a.href = "#" + h.id;
+		a.textContent = h.textContent;
+		li.append(toggler, a);
+		linkOf[h.id] = a;
+
+		const parent = parents[level - 1];
+		if (!parent) {
+			toc.appendChild(li);
+		} else {
+			let sub = parent.querySelector(":scope > .toc-listo");
+			if (!sub) {
+				sub = document.createElement("ul");
+				sub.className = "toc-listo";
+				parent.appendChild(sub);
+				// it has kids now, so the [] becomes a real clickable [x]
+				const pt = parent.querySelector(":scope > .tocToggler");
+				pt.textContent = "[x]";
+				pt.tabIndex = 0;
+				pt.setAttribute("role", "button");
+				pt.setAttribute("aria-expanded", "true");
+				const flip = () => {
+					const closed = sub.classList.toggle("closed");
+					pt.textContent = closed ? "[]" : "[x]";
+					pt.setAttribute("aria-expanded", !closed);
+				};
+				pt.addEventListener("click", flip);
+				pt.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+			}
+			sub.appendChild(li);
+		}
+		parents[level] = li;
+		parents[level + 1] = undefined;
+	});
+
+	// "you are here" in the toc while scrolling
+	let current = null;
+	const spy = new IntersectionObserver(entries => {
+		entries.forEach(en => {
+			if (!en.isIntersecting) return;
+			if (current) current.classList.remove("current");
+			current = linkOf[en.target.id];
+			current.classList.add("current");
+		});
+	}, { rootMargin: "-130px 0px -70% 0px" });
+	heads.forEach(h => spy.observe(h));
+
+	// little # next to every heading so sections can be linked to. after the toc, or the # ends up in the toc text
+	heads.forEach(h => {
+		const a = document.createElement("a");
+		a.className = "anchor";
+		a.href = "#" + h.id;
+		a.textContent = "#";
+		a.setAttribute("aria-label", "Link to this section");
+		h.appendChild(a);
+	});
 });

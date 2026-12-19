@@ -6,6 +6,9 @@
     <script type="application/ld+json">
     {{ ldjson | safe }}
     </script>
+    {% if hasmath %}
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+    {% endif %}
 {% endblock %}
 {% block content %}
 			<h2 class="display"><a class="texto" style="text-decoration:none;" href="{{ url_for('blog') }}"> << Back to Blog </a></h2>
@@ -13,11 +16,11 @@
 				<div class="col-8">
 					<p class="blogInfo">{{ date }}; {{ readtime }}</p>
 					<h1 class="blogTitle">{{ title }}</h1>
-					{% include blogo %}
+					{{ body }}
 				</div>
 				<div class="col-1 hideonmobile"></div>
 				<div class="col-3 hideonmobile">
-					<div class="leftRule">
+					<div class="leftRule stickyRule">
 						<h4 class="display2">Table of Contents</h4>
 						<ul id="toc" class="toc cool-a"></ul>
 						<h4 class="display2">#Tags</h4>

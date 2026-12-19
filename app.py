@@ -5,10 +5,13 @@ import os
 import json
 from datetime import date
 from flask import Flask, render_template, abort, url_for, Response
+from markupsafe import Markup
 from xdspotify import nowPlaying
 from blogo import BASEDIR, load_json, load_blogs, find_blog, tags_count, iso_date
+from markdowno import md_to_html, prettify
 
 SITE = "https://vintellx.com"
+POSTSDIR = os.path.join(BASEDIR, 'templates/blogo')
 
 app = Flask(__name__)
 
@@ -34,12 +37,29 @@ def index():
 def blog():
     return render_template('blog.html', blogs=load_blogs(), tags=tags_count())
 
+# a post is either a .md (new way, just write) or a .html (old way, my first three posts), md wins if both exist
+# rendered once, redone only when I touch the file
+postcacheo = {}
+
+def post_body(blog_id):
+    mdpath = os.path.join(POSTSDIR, f'{blog_id}.md')
+    path = mdpath if os.path.exists(mdpath) else os.path.join(POSTSDIR, f'{blog_id}.html')
+    mtime = os.path.getmtime(path)
+    if blog_id not in postcacheo or postcacheo[blog_id][0] != mtime:
+        if path == mdpath:
+            with open(mdpath) as f:
+                body, hasmath = md_to_html(f.read())
+        else:
+            body, hasmath = render_template(f'blogo/{blog_id}.html'), False  # these ones load MathJax themselves
+        postcacheo[blog_id] = (mtime, Markup(prettify(body)), hasmath)
+    return postcacheo[blog_id][1:]
+
 @app.route('/blog/<blog_id>')
 def blogo(blog_id):
     blog = find_blog(blog_id)
     if blog is None:
         abort(404)
-    templato = f'blogo/{blog_id}.html'
+    body, hasmath = post_body(blog_id)
     # for google, so my posts show up as posts and not as "some page"
     ldjson = json.dumps({
         "@context": "https://schema.org",
@@ -51,7 +71,7 @@ def blogo(blog_id):
         "url": f"{SITE}/blog/{blog_id}",
         "author": {"@type": "Person", "name": "Vinayak Pandey", "url": f"{SITE}/about"},
     }).replace('</', '<\\/')
-    return render_template('blogbase.html', blogo=templato, title=blog['title'], description=blog['description'],
+    return render_template('blogbase.html', body=body, hasmath=hasmath, title=blog['title'], description=blog['description'],
                            date=blog['info']['date'], readtime=blog['info']['readtime'],
                            tags=blog['info']['tags'], ldjson=ldjson)
 
