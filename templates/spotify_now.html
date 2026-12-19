@@ -1,0 +1,32 @@
+			<div class="nowcard{% if song.song and song.playing %} is-live{% endif %}{% if not song.song %} is-quiet{% endif %}">
+				{% if song.song %}
+				<a class="nowart" href="{{ song.songLink }}">
+					{% if song.image %}
+					<img src="{{ song.image }}" alt="Album cover of {{ song.song }}" width="300" height="300">
+					{% else %}
+					<img src="{{ url_for('static', filename='assets/xdimg.png') }}" alt="Spotify Playing" width="300" height="300">
+					{% endif %}
+				</a>
+				<div class="nowinfo">
+					{% if song.playing %}
+					<p class="nowstatus"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Playing now</p>
+					{% else %}
+					<p class="nowstatus">Paused</p>
+					{% endif %}
+					<h2 class="song-title"><a href="{{ song.songLink }}">{{ song.song }}</a></h2>
+					<h3 class="song-artist"><a href="{{ song.artistLink }}">{{ song.artist }}</a></h3>
+					<p class="song-ln">{{ song.duration }}</p>
+				</div>
+				{% else %}
+				<div class="nowart">
+					<img src="{{ url_for('static', filename='assets/xdimg.png') }}" alt="Spotify Playing" width="300" height="300">
+				</div>
+				<div class="nowinfo">
+					{% if song.status == 'episode' %}
+					<h3 class="nosong"><b>Vin</b> is listening to podcasts ;)</h3>
+					{% else %}
+					<h3 class="nosong"><b>Vin</b> ain't listening to anything :(</h3>
+					{% endif %}
+				</div>
+				{% endif %}
+			</div>

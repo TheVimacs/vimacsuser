@@ -1,75 +1,12 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>VintellX | Spotify</title>
-    <link type="text/css" rel="stylesheet" href="static/CSS/style.css">
-    <link rel="icon" href="static/favicon.svg" type="image/x-icon">
-</head>
-<body>
-    <div class="main" id="main">
-        <header>
-            <nav class="navbar">
-                <a class="vintellx" href="{{ url_for('index') }}">VinテलX</a>
-                <div class="navMiddle">
-                    <ul class="navMenu">
-                        <li class="navItem"><a href="{{ url_for('index') }}">About Me</a></li>
-                        <li class="navItem"><a href="{{ url_for('projects') }}">Projects</a></li>
-                        <li class="navItem"><a href="{{ url_for('pubkey') }}">Pub Key</a></li>
-                        <li class="navItem"><a href="{{ url_for('blog') }}">Blog</a></li>
-                        <li class="navItem active"><a href="{{ url_for('spotify') }}">Spotify</a></li>
-                    </ul>
-                </div>
-                <div class="navRight">
-                    <button id="dark-mode-toggle" class="themeToggle" aria-label="Toggle Theme">
-                        <svg id="light-mode" class="hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="5" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="12" y1="1" x2="12" y2="4" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="12" y1="20" x2="12" y2="23" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="4.22235" y1="4.22235" x2="6.343" y2="6.343" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="17.657" y1="17.657" x2="19.7777" y2="19.7777" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="1" y1="12" x2="4" y2="12" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="20" y1="12" x2="23" y2="12" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="4.22235" y1="19.7777" x2="6.343" y2="17.657" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="17.657" y1="6.343" x2="19.7777" y2="4.22235" stroke=var(--color1) stroke-width="2"/>
-                        </svg>
-                        <svg id="dark-mode" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
-                        </svg>
-                    </button>
-                    <div class="menuIcon">
-                        <div class="menuIconLine"></div>
-                        <div class="menuIconLine"></div>
-                        <div class="menuIconLine"></div>
-                    </div>
-                </div>
-            </nav>
-        </header>
-        <br>
-        <div class="container">
-				<h1 class="display">Spotify Playing</h1>
-				<p class="texto"> I listen to lots of music and I like to share it with others :)</p>
-				<br>
-				<div class="row cool-a">
-					<div class="col-2 hideonmobile">
-					</div>
-					<div class="col-4">
-						{% autoescape false %}
-						{{ xdimage }}
-						{% endautoescape %}
-					</div>
-					<div class="col-5">
-						{% autoescape false %}
-						{{ texto }}
-						{% endautoescape %}
-					</div>
-				</div>
-        </div>
-    </div>
-    <script src="static/JS/script.js"></script>
-    <footer class="cool-a">
-        2025 © Vinayak Pandey (<a href="https://github.com/VintellX">VintellX</a>) ; my <a href="https://github.com/VintellX/vintellx-website">code</a> is free to use with attributes.
-    </footer>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}VintellX | Spotify{% endblock %}
+{% block description %}What Vinayak Pandey (VintellX) is listening to on Spotify right now.{% endblock %}
+{% block content %}
+			<h1 class="display">Spotify Playing</h1>
+			<p class="texto"> I listen to lots of music and I like to share it with others :)</p>
+			<br>
+			{# this part gets swapped by script.js every 15s, so the page follows me song to song #}
+			<div id="nowplaying" data-src="{{ url_for('spotifyNow') }}">
+				{% include "spotify_now.html" %}
+			</div>
+{% endblock %}

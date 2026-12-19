@@ -1,78 +1,144 @@
 # I keep PHP in my FLASK - VintellX
 # Why the hell am I using Flask? I don't know. I'm not even a Web Developer by profession. xD
 
-from flask import Flask, render_template, request, redirect, url_for, flash, session, Blueprint
-from xdspotify import Vinify
-from blogo import *
+import os
 import json
+from datetime import date
+from flask import Flask, render_template, abort, url_for, Response, make_response
+from markupsafe import Markup
+from xdspotify import nowPlaying
+from blogo import BASEDIR, load_json, load_blogs, find_blog, tags_count, iso_date
+from markdowno import md_to_html, prettify
+
+SITE = "https://vintellx.com"
+POSTSDIR = os.path.join(BASEDIR, 'templates/blogo')
 
 app = Flask(__name__)
 
-@app.route('/')
-@app.route('/index')
+# every template wants these, so they live here instead of 7 copy pastes. (the footer said 2025 in 2026, ouch)
+@app.context_processor
+def globalo():
+    year = date.today().year
+    return dict(site=SITE, years="2025" if year == 2025 else f"2025 - {year}")
+
+@app.errorhandler(404)
+def nothere(e):
+    return render_template('404.html'), 404
+
+# the decorator at the bottom gets registered first, and url_for() picks the first one.
+# so '/' goes last or every "About Me" link ends up as /about. took me a while to find that one
 @app.route('/about')
+@app.route('/index')
+@app.route('/')
 def index():
-    return render_template('index.html')
+    # blogs.json is newest first, so [0] is the latest. home shows it so the site doesn't look dead
+    return render_template('index.html', latest=load_blogs()[0])
 
 @app.route('/blog')
 def blog():
-    blogs = load_blogs()
-    tags = tags_count()
-    return render_template('blog.html', blogs=blogs, tags=tags)
+    return render_template('blog.html', blogs=load_blogs(), tags=tags_count())
+
+# a post is either a .md (new way, just write) or a .html (old way, my first three posts), md wins if both exist
+# rendered once, redone only when I touch the file
+postcacheo = {}
+
+def post_body(blog_id):
+    mdpath = os.path.join(POSTSDIR, f'{blog_id}.md')
+    path = mdpath if os.path.exists(mdpath) else os.path.join(POSTSDIR, f'{blog_id}.html')
+    mtime = os.path.getmtime(path)
+    if blog_id not in postcacheo or postcacheo[blog_id][0] != mtime:
+        if path == mdpath:
+            with open(mdpath) as f:
+                body, hasmath = md_to_html(f.read())
+        else:
+            body, hasmath = render_template(f'blogo/{blog_id}.html'), False  # these ones load MathJax themselves
+        postcacheo[blog_id] = (mtime, Markup(prettify(body)), hasmath)
+    return postcacheo[blog_id][1:]
 
 @app.route('/blog/<blog_id>')
 def blogo(blog_id):
-    blogs=load_blogs()
-    for blog in blogs:
-        if blog['id'] == blog_id:
-           title = blog['title']
-           date = blog['info']['date']
-           readtime = blog['info']['readtime']
-           tags = [tag for tag in blog['info']['tags']]
-    templato = f'blogo/{blog_id}.html'
-    return render_template('blogbase.html', blogo=templato, title=title, date=date, readtime=readtime, tags=tags)
+    blog = find_blog(blog_id)
+    if blog is None:
+        abort(404)
+    body, hasmath = post_body(blog_id)
+    # blogs.json is newest first, so the one before me is newer and the one after is older
+    allblogs = load_blogs()
+    i = allblogs.index(blog)
+    newer = allblogs[i - 1] if i > 0 else None
+    older = allblogs[i + 1] if i + 1 < len(allblogs) else None
+    # for google, so my posts show up as posts and not as "some page"
+    ldjson = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": blog['title'],
+        "description": blog['description'],
+        "datePublished": iso_date(blog),
+        "keywords": ", ".join(blog['info']['tags']),
+        "url": f"{SITE}/blog/{blog_id}",
+        "author": {"@type": "Person", "name": "Vinayak Pandey", "url": f"{SITE}/about"},
+    }).replace('</', '<\\/')
+    return render_template('blogbase.html', body=body, hasmath=hasmath, title=blog['title'], description=blog['description'],
+                           date=blog['info']['date'], readtime=blog['info']['readtime'],
+                           tags=blog['info']['tags'], ldjson=ldjson, newer=newer, older=older)
 
 @app.route('/blog/tags/<tag>')
 def blogTag(tag):
-    blogs = load_blogs()
-    tags = tags_count()
-    tagged_blogs = [blog for blog in blogs if tag in blog['info']['tags']]
-    totalblogs = len(tagged_blogs)
-    return render_template('blogtag.html', blogs=tagged_blogs, tags=tags, tagItem=tag, totalblogs=totalblogs)
-
+    tagged_blogs = [blog for blog in load_blogs() if tag in blog['info']['tags']]
+    if not tagged_blogs:
+        abort(404)
+    return render_template('blogtag.html', blogs=tagged_blogs, tags=tags_count(), tagItem=tag, totalblogs=len(tagged_blogs))
 
 @app.route('/pubkey')
 def pubkey():
-    return render_template('pubkey.html')
+    # the key itself goes on the page as text (the old <embed> was tiny and phones just refused to show it)
+    with open(os.path.join(BASEDIR, 'static/assets/pubkey/VintellX-PubKey.txt')) as f:
+        return render_template('pubkey.html', key=f.read().strip())
 
 @app.route('/projects')
 def projects():
-    json_data = open('static/assets/projects.json')
-    data = json.load(json_data)
-    json_data.close()
-    total = 0
-    github = 0
-    web = 0
-    youtube = 0
-
+    data = load_json(os.path.join(BASEDIR, 'static/assets/projects.json'))
+    web = github = youtube = 0
     for project in data:
-        if 'links' in project:
-            if project['links'].get('web'):
-                web += 1
-                total += 1
-            if project['links'].get('github'):
-                github += 1
-                total += 1
-            if project['links'].get('youtube'):
-                youtube += 1
-                total+= 1
-    return render_template('projects.html', projects=data, total=total, github=github, web=web, youtube=youtube)
+        links = project.get('links', {})
+        web += bool(links.get('web'))
+        github += bool(links.get('github'))
+        youtube += bool(links.get('youtube'))
+    return render_template('projects.html', projects=data, total=web + github + youtube,
+                           github=github, web=web, youtube=youtube)
+
+# never cached by the browser or whatever sits in front of the site, a "now playing" that's an hour old is a lie
+def nocache(html):
+    resp = make_response(html)
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
 
 @app.route('/spotify')
 def spotify():
-    vinify = Vinify()
-    texto, xdimage = vinify.fetchhtml()
-    return render_template('spotify.html', xdimage=xdimage, texto=texto)
+    return nocache(render_template('spotify.html', song=nowPlaying()))
+
+# just the song part, that's what the page asks for every 15s
+@app.route('/spotify/now')
+def spotifyNow():
+    return nocache(render_template('spotify_now.html', song=nowPlaying()))
+
+@app.route('/robots.txt')
+def robots():
+    return Response(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", mimetype='text/plain')
+
+@app.route('/sitemap.xml')
+def sitemap():
+    # (path, lastmod), only blogs have a date, the rest of the pages are whenever I feel like it
+    urls = [(url_for(page), None) for page in ('index', 'projects', 'pubkey', 'blog', 'spotify')]
+    urls += [(url_for('blogo', blog_id=blog['id']), iso_date(blog)) for blog in load_blogs()]
+    urls += [(url_for('blogTag', tag=tagItem), None) for tagItem in tags_count()]
+
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    for path, lastmod in urls:
+        xml += f'  <url><loc>{SITE}{path}</loc>'
+        if lastmod:
+            xml += f'<lastmod>{lastmod}</lastmod>'
+        xml += '</url>\n'
+    return Response(xml + '</urlset>\n', mimetype='application/xml')
 
 if __name__ == '__main__':
     app.run(debug=True)

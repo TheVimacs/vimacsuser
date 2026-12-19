@@ -1,76 +1,63 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>VintellX | Blog</title>
-	<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='CSS/style.css') }}">
-    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/x-icon">
-</head>
-<body>
-    <div class="main" id="main">
-        <header>
-            <nav class="navbar">
-                <a class="vintellx" href="{{ url_for('index') }}">VinテलX</a>
-                <div class="navMiddle">
-                    <ul class="navMenu">
-                        <li class="navItem"><a href="{{ url_for('index') }}">About Me</a></li>
-                        <li class="navItem"><a href="{{ url_for('projects') }}">Projects</a></li>
-                        <li class="navItem"><a href="{{ url_for('pubkey') }}">Pub Key</a></li>
-                        <li class="navItem active"><a href="{{ url_for('blog') }}">Blog</a></li>
-                        <li class="navItem"><a href="{{ url_for('spotify') }}">Spotify</a></li>
-                    </ul>
-                </div>
-                <div class="navRight">
-                    <button id="dark-mode-toggle" class="themeToggle" aria-label="Toggle Theme">
-                        <svg id="light-mode" class="hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="5" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="12" y1="1" x2="12" y2="4" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="12" y1="20" x2="12" y2="23" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="4.22235" y1="4.22235" x2="6.343" y2="6.343" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="17.657" y1="17.657" x2="19.7777" y2="19.7777" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="1" y1="12" x2="4" y2="12" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="20" y1="12" x2="23" y2="12" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="4.22235" y1="19.7777" x2="6.343" y2="17.657" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="17.657" y1="6.343" x2="19.7777" y2="4.22235" stroke=var(--color1) stroke-width="2"/>
-                        </svg>
-                        <svg id="dark-mode" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
-                        </svg>
-                    </button>
-                    <div class="menuIcon">
-                        <div class="menuIconLine"></div>
-                        <div class="menuIconLine"></div>
-                        <div class="menuIconLine"></div>
-                    </div>
-                </div>
-            </nav>
-        </header>
-		<div class="container">
+{% extends "base.html" %}
+{% block title %}{{ title }} | VintellX{% endblock %}
+{% block description %}{{ description }}{% endblock %}
+{% block ogtype %}article{% endblock %}
+{% block head %}
+    <script type="application/ld+json">
+    {{ ldjson | safe }}
+    </script>
+    {% if hasmath %}
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+    {% endif %}
+{% endblock %}
+{% block content %}
+			<div id="progress" aria-hidden="true"></div>
 			<h2 class="display"><a class="texto" style="text-decoration:none;" href="{{ url_for('blog') }}"> << Back to Blog </a></h2>
 			<div class="row">
 				<div class="col-8">
-					<p class="blogInfo">{{date}}; {{readtime}}</p>
-					<p class="blogTitle">{{title}}</p>
-					{% include blogo %}
+					<p class="blogInfo">{{ date }}; {{ readtime }}</p>
+					<h1 class="blogTitle">{{ title }}</h1>
+					{# phones don't get the sidebar, so the tags and the toc show up here instead #}
+					<ul class="btn-ul mobileonly">
+						{% for tagItem in tags %}
+						<li class="inlineblock"><a class="button3 button-small" href="{{ url_for('blogTag', tag=tagItem) }}">{{ tagItem }}</a></li>
+						{% endfor %}
+					</ul>
+					<details class="mobiletoc">
+						<summary>On this page</summary>
+						<ul class="toc cool-a"></ul>
+					</details>
+					{{ body }}
+					<nav class="postnav" aria-label="More posts">
+						{% if newer %}
+						<a class="postnav-newer" href="{{ url_for('blogo', blog_id=newer.id) }}">
+							<span class="postnav-label">Newer post</span>
+							<span class="postnav-title">{{ newer.title }}</span>
+						</a>
+						{% endif %}
+						{% if older %}
+						<a class="postnav-older" href="{{ url_for('blogo', blog_id=older.id) }}">
+							<span class="postnav-label">Older post</span>
+							<span class="postnav-title">{{ older.title }}</span>
+						</a>
+						{% endif %}
+					</nav>
 				</div>
 				<div class="col-1 hideonmobile"></div>
 				<div class="col-3 hideonmobile">
-					<div class="leftRule">
+					<div class="leftRule stickyRule">
 						<h4 class="display2">Table of Contents</h4>
 						<ul id="toc" class="toc cool-a"></ul>
 						<h4 class="display2">#Tags</h4>
-						{% for tagItem in tags %}
-						<li class="inlineblock button4 button-small button-mobile">{{ tagItem }}</li>
-						{% endfor %}
+						<ul class="btn-ul">
+							{% for tagItem in tags %}
+							<li class="inlineblock"><a class="button4 button-small button-mobile" href="{{ url_for('blogTag', tag=tagItem) }}">{{ tagItem }}</a></li>
+							{% endfor %}
+						</ul>
 					</div>
-				<div>
+				</div>
 			</div>
-		</div>
-	</div>
-	<script src="{{ url_for('static', filename='JS/script.js') }}"></script>
-	<footer class="cool-a">
-        2025 © Vinayak Pandey (<a href="https://github.com/VintellX">VintellX</a>) ; my <a href="https://github.com/VintellX/vintellx-website">code</a> is free to use with attributes.
-	</footer>
-</body>
-</html>
+			<button type="button" id="totop" class="totop" aria-label="Back to top" hidden>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>
+			</button>
+{% endblock %}
