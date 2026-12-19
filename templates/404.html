@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}VintellX | 404{% endblock %}
+{% block description %}Page not found.{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+			<h1 class="display">404</h1>
+			<p class="texto">Whatever you were looking for isn't here. Either I deleted it, never wrote it, or you fat-fingered the URL. All three are equally likely.</p>
+			<p class="texto cool-a"><a href="{{ url_for('index') }}">Go home</a> or <a href="{{ url_for('blog') }}">read a blog</a>, your call.</p>
+{% endblock %}

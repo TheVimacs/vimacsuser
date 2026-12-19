@@ -2,6 +2,8 @@
 # Why the hell am I using Flask? I don't know. I'm not even a Web Developer by profession. xD
 
 import os
+import json
+from datetime import date
 from flask import Flask, render_template, abort, url_for, Response
 from xdspotify import nowPlaying
 from blogo import BASEDIR, load_json, load_blogs, find_blog, tags_count, iso_date
@@ -9,6 +11,16 @@ from blogo import BASEDIR, load_json, load_blogs, find_blog, tags_count, iso_dat
 SITE = "https://vintellx.com"
 
 app = Flask(__name__)
+
+# every template wants these, so they live here instead of 7 copy pastes. (the footer said 2025 in 2026, ouch)
+@app.context_processor
+def globalo():
+    year = date.today().year
+    return dict(site=SITE, years="2025" if year == 2025 else f"2025 - {year}")
+
+@app.errorhandler(404)
+def nothere(e):
+    return render_template('404.html'), 404
 
 # the decorator at the bottom gets registered first, and url_for() picks the first one.
 # so '/' goes last or every "About Me" link ends up as /about. took me a while to find that one
@@ -28,8 +40,20 @@ def blogo(blog_id):
     if blog is None:
         abort(404)
     templato = f'blogo/{blog_id}.html'
-    return render_template('blogbase.html', blogo=templato, title=blog['title'], date=blog['info']['date'],
-                           readtime=blog['info']['readtime'], tags=blog['info']['tags'])
+    # for google, so my posts show up as posts and not as "some page"
+    ldjson = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": blog['title'],
+        "description": blog['description'],
+        "datePublished": iso_date(blog),
+        "keywords": ", ".join(blog['info']['tags']),
+        "url": f"{SITE}/blog/{blog_id}",
+        "author": {"@type": "Person", "name": "Vinayak Pandey", "url": f"{SITE}/about"},
+    }).replace('</', '<\\/')
+    return render_template('blogbase.html', blogo=templato, title=blog['title'], description=blog['description'],
+                           date=blog['info']['date'], readtime=blog['info']['readtime'],
+                           tags=blog['info']['tags'], ldjson=ldjson)
 
 @app.route('/blog/tags/<tag>')
 def blogTag(tag):

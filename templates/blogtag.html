@@ -1,53 +1,7 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>VintellX | Blog</title>
-    <!--<link type="text/css" rel="stylesheet" href="static/CSS/style.css">-->
-	<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='CSS/style.css') }}">
-    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/x-icon">
-</head>
-<body>
-    <div class="main" id="main">
-        <header>
-            <nav class="navbar">
-                <a class="vintellx" href="{{ url_for('index') }}">VinテलX</a>
-                <div class="navMiddle">
-                    <ul class="navMenu">
-                        <li class="navItem"><a href="{{ url_for('index') }}">About Me</a></li>
-                        <li class="navItem"><a href="{{ url_for('projects') }}">Projects</a></li>
-                        <li class="navItem"><a href="{{ url_for('pubkey') }}">Pub Key</a></li>
-                        <li class="navItem active"><a href="{{ url_for('blog') }}">Blog</a></li>
-                        <li class="navItem"><a href="{{ url_for('spotify') }}">Spotify</a></li>
-                    </ul>
-                </div>
-                <div class="navRight">
-                    <button id="dark-mode-toggle" class="themeToggle" aria-label="Toggle Theme">
-                        <svg id="light-mode" class="hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="5" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="12" y1="1" x2="12" y2="4" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="12" y1="20" x2="12" y2="23" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="4.22235" y1="4.22235" x2="6.343" y2="6.343" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="17.657" y1="17.657" x2="19.7777" y2="19.7777" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="1" y1="12" x2="4" y2="12" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="20" y1="12" x2="23" y2="12" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="4.22235" y1="19.7777" x2="6.343" y2="17.657" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="17.657" y1="6.343" x2="19.7777" y2="4.22235" stroke=var(--color1) stroke-width="2"/>
-                        </svg>
-                        <svg id="dark-mode" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
-                        </svg>
-                    </button>
-                    <div class="menuIcon">
-                        <div class="menuIconLine"></div>
-                        <div class="menuIconLine"></div>
-                        <div class="menuIconLine"></div>
-                    </div>
-                </div>
-            </nav>
-        </header>
-		<div class="container">
+{% extends "base.html" %}
+{% block title %}VintellX | Blog | {{ tagItem }}{% endblock %}
+{% block description %}Blog posts by Vinayak Pandey tagged with {{ tagItem }}.{% endblock %}
+{% block content %}
 			<h2 class="display"><a class="texto" style="text-decoration:none;" href="{{ url_for('blog') }}"><< Back to Blog </a></h2>
 			<h4 class="display dispsmall"> {{ totalblogs }} Blog(s) tagged with "{{ tagItem }}" </h4>
 			<div class="row">
@@ -57,36 +11,25 @@
 						<li class="blog-li"><p class="blog-title"><a href="{{ url_for('blogo', blog_id=blog.id) }}"><b> {{ blog.title }} </b></a></p>
 							<p class="blog-desc"><i> {{ blog.description }} </i></p>
 							<p class="blog-info"> <i> {{ blog.info.date }}; {{ blog.info.readtime }}</i> </p>
-							<p class="blog-tags">
-								<ul class="btn-ul">
-									{% for tagItem in blog.info.tags %}
-						<li class="inlineblock"><a class="button3 button-small button-mobile" href="{{ url_for('blogTag', tag=tagItem) }}" class="btn">{{ tagItem }}</a></li>
-									{% endfor %}
-								</ul>
-							</p>
+							<ul class="btn-ul blog-tags">
+								{% for t in blog.info.tags %}
+								<li class="inlineblock"><a class="button3 button-small button-mobile" href="{{ url_for('blogTag', tag=t) }}">{{ t }}</a></li>
+								{% endfor %}
+							</ul>
 						</li>
 						{% endfor %}
 					</ol>
 				</div>
 				<div class="col-1 hideonmobile"></div>
 				<div class="col-3">
-				  <div class="leftRule">
-					<h4 class="display2"> #Tags </h4>
-					<ul class="btn-ul">
-						{% for tagItem,count in tags.items() %}
-						<li class="inlineblock"><a class="button3 button-small button-mobile" href="{{ url_for('blogTag', tag=tagItem) }}" class="btn">{{ tagItem }} {{ count }}</a></li>
-						{% endfor %}
-					</ul>
-				  </div>
+					<div class="leftRule">
+						<h4 class="display2"> #Tags </h4>
+						<ul class="btn-ul">
+							{% for t, count in tags.items() %}
+							<li class="inlineblock"><a class="button3 button-small button-mobile" href="{{ url_for('blogTag', tag=t) }}">{{ t }} {{ count }}</a></li>
+							{% endfor %}
+						</ul>
+					</div>
 				</div>
 			</div>
-		</div>
-	</div>
-	<script src="{{ url_for('static', filename='JS/script.js') }}"></script>
-	<footer class="cool-a">
-        2025 © Vinayak Pandey (<a href="https://github.com/VintellX">VintellX</a>) ; my <a href="https://github.com/VintellX/vintellx-website">code</a> is free to use with attributes.
-	</footer>
-</body>
-</html>
-
-							
+{% endblock %}

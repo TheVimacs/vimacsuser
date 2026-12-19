@@ -1,88 +1,35 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>VintellX | Spotify</title>
-    <link type="text/css" rel="stylesheet" href="static/CSS/style.css">
-    <link rel="icon" href="static/favicon.svg" type="image/x-icon">
-</head>
-<body>
-    <div class="main" id="main">
-        <header>
-            <nav class="navbar">
-                <a class="vintellx" href="{{ url_for('index') }}">VinテलX</a>
-                <div class="navMiddle">
-                    <ul class="navMenu">
-                        <li class="navItem"><a href="{{ url_for('index') }}">About Me</a></li>
-                        <li class="navItem"><a href="{{ url_for('projects') }}">Projects</a></li>
-                        <li class="navItem"><a href="{{ url_for('pubkey') }}">Pub Key</a></li>
-                        <li class="navItem"><a href="{{ url_for('blog') }}">Blog</a></li>
-                        <li class="navItem active"><a href="{{ url_for('spotify') }}">Spotify</a></li>
-                    </ul>
-                </div>
-                <div class="navRight">
-                    <button id="dark-mode-toggle" class="themeToggle" aria-label="Toggle Theme">
-                        <svg id="light-mode" class="hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="5" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="12" y1="1" x2="12" y2="4" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="12" y1="20" x2="12" y2="23" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="4.22235" y1="4.22235" x2="6.343" y2="6.343" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="17.657" y1="17.657" x2="19.7777" y2="19.7777" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="1" y1="12" x2="4" y2="12" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="20" y1="12" x2="23" y2="12" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="4.22235" y1="19.7777" x2="6.343" y2="17.657" stroke=var(--color1) stroke-width="2"/>
-                            <line x1="17.657" y1="6.343" x2="19.7777" y2="4.22235" stroke=var(--color1) stroke-width="2"/>
-                        </svg>
-                        <svg id="dark-mode" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
-                        </svg>
-                    </button>
-                    <div class="menuIcon">
-                        <div class="menuIconLine"></div>
-                        <div class="menuIconLine"></div>
-                        <div class="menuIconLine"></div>
-                    </div>
-                </div>
-            </nav>
-        </header>
-        <br>
-        <div class="container">
-				<h1 class="display">Spotify Playing</h1>
-				<p class="texto"> I listen to lots of music and I like to share it with others :)</p>
-				<br>
-				<div class="row cool-a">
-					<div class="col-2 hideonmobile">
-					</div>
-					<div class="col-4">
-						{% if song.image %}
-						<img src="{{ song.image }}" alt="Spotify Playing" width="271" height="271">
-						{% else %}
-						<img src="static/assets/xdimg.png" alt="Spotify Playing" width="200" height="200">
-						{% endif %}
-					</div>
-					<div class="col-5">
-						{% if song.song %}
-						{% if song.status == 'last_played' %}
-						<h4 class="song-ln">Not playing right now, but the last thing <b>Vin</b> played was:</h4>
-						{% endif %}
-						<h2 class="song-title">Song: <a href="{{ song.songLink }}" style="text-decoration: None;">{{ song.song }}</a></h2>
-						<h3 class="song-artist">Artist: <a href="{{ song.artistLink }}" style="text-decoration: None;">{{ song.artist }}</a></h3>
-						<h4 class="song-ln">Duration: {{ song.duration }}</h4>
-						{% elif song.status == 'episode' %}
-						<br><br><br><h3 class="nosong"><b>Vin</b> is listening to podcasts ;)</h3>
-						{% elif song.status == 'down' %}
-						<br><br><br><h3 class="nosong">Spotify ghosted me, try again in a bit :(</h3>
-						{% else %}
-						<br><br><br><h3 class="nosong"><b>Vin</b> ain't listening to anything :(</h3>
-						{% endif %}
-					</div>
+{% extends "base.html" %}
+{% block title %}VintellX | Spotify{% endblock %}
+{% block description %}What Vinayak Pandey (VintellX) is listening to on Spotify right now, or the last thing he played.{% endblock %}
+{% block content %}
+			<h1 class="display">Spotify Playing</h1>
+			<p class="texto"> I listen to lots of music and I like to share it with others :)</p>
+			<br>
+			<div class="row cool-a">
+				<div class="col-2 hideonmobile">
 				</div>
-        </div>
-    </div>
-    <script src="static/JS/script.js"></script>
-    <footer class="cool-a">
-        2025 © Vinayak Pandey (<a href="https://github.com/VintellX">VintellX</a>) ; my <a href="https://github.com/VintellX/vintellx-website">code</a> is free to use with attributes.
-    </footer>
-</body>
-</html>
+				<div class="col-4">
+					{% if song.image %}
+					<img src="{{ song.image }}" alt="Album cover of {{ song.song }}" width="271" height="271">
+					{% else %}
+					<img src="{{ url_for('static', filename='assets/xdimg.png') }}" alt="Spotify Playing" width="200" height="200">
+					{% endif %}
+				</div>
+				<div class="col-5">
+					{% if song.song %}
+					{% if song.status == 'last_played' %}
+					<h4 class="song-ln">Not playing right now, but the last thing <b>Vin</b> played was:</h4>
+					{% endif %}
+					<h2 class="song-title">Song: <a href="{{ song.songLink }}" style="text-decoration: None;">{{ song.song }}</a></h2>
+					<h3 class="song-artist">Artist: <a href="{{ song.artistLink }}" style="text-decoration: None;">{{ song.artist }}</a></h3>
+					<h4 class="song-ln">Duration: {{ song.duration }}</h4>
+					{% elif song.status == 'episode' %}
+					<br><br><br><h3 class="nosong"><b>Vin</b> is listening to podcasts ;)</h3>
+					{% elif song.status == 'down' %}
+					<br><br><br><h3 class="nosong">Spotify ghosted me, try again in a bit :(</h3>
+					{% else %}
+					<br><br><br><h3 class="nosong"><b>Vin</b> ain't listening to anything :(</h3>
+					{% endif %}
+				</div>
+			</div>
+{% endblock %}

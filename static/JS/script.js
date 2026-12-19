@@ -1,52 +1,28 @@
+// hamburger, only matters on phones. it's a real button now so keyboard folks can open it too
 const menuIcon = document.querySelector(".menuIcon");
 const navMenu = document.querySelector(".navMenu");
-menuIcon.addEventListener("click", menuFunc);
-function menuFunc() {
-	if (menuIcon.classList.contains("active")) {
-		navMenu.classList.remove("active");
-		menuIcon.classList.remove("active");
-		menuIcon.classList.add("close");
-		navMenu.classList.add("close");
-	} else {
-		menuIcon.classList.remove("close");
-		navMenu.classList.remove("close");
-		menuIcon.classList.add("active");
-		navMenu.classList.add("active");
-	}
+
+function menuFunc(open) {
+	menuIcon.classList.toggle("active", open);
+	navMenu.classList.toggle("active", open);
+	menuIcon.setAttribute("aria-expanded", open);
 }
-const navLink = document.querySelectorAll(".navItem");
-navLink.forEach(n => n.addEventListener("click", menuFunc));
+menuIcon.addEventListener("click", () => menuFunc(!menuIcon.classList.contains("active")));
+document.querySelectorAll(".navItem").forEach(n => n.addEventListener("click", () => menuFunc(false)));
+document.addEventListener("keydown", e => { if (e.key === "Escape") menuFunc(false); });
 
-
-document.addEventListener('DOMContentLoaded', () => {
-    const toggle = document.getElementById('dark-mode-toggle');
-    const lightMode = document.getElementById('light-mode');
-    const darkMode = document.getElementById('dark-mode');
-    const isDarkMode = localStorage.getItem('theme') === 'dark';
-    const applyTheme = (theme) => {
-        document.documentElement.setAttribute('data-theme', theme);
-        if (theme === 'dark') {
-            lightMode.classList.remove('hidden');
-            darkMode.classList.add('hidden');
-        } else {
-            lightMode.classList.add('hidden');
-            darkMode.classList.remove('hidden');
-        }
-    };
-    toggle.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        applyTheme(newTheme);
-        localStorage.setItem('theme', newTheme);
-    });
-    applyTheme(isDarkMode ? 'dark' : 'light');
-
+// the theme itself is set by the tiny script in <head> (so no flashbang), this just flips it on click
+document.getElementById("dark-mode-toggle").addEventListener("click", () => {
+	const newTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+	document.documentElement.setAttribute("data-theme", newTheme);
+	try { localStorage.setItem("theme", newTheme); } catch (e) {}
 });
 
 document.addEventListener('DOMContentLoaded', function() {
     const toc = document.getElementById('toc');
+    if (!toc) return;  // not a blog page, nothing to do
     const subHeads1 = document.querySelectorAll('.subHead-1');
-    
+
     subHeads1.forEach(function(subHead1) {
         const li1 = document.createElement('li');
         li1.classList.add('toc-itemo', 'tocSick');

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap');
 /* :root { */
 /*     --bg-color: #fff; */
 /*     --text: #000; */
@@ -23,6 +22,7 @@
 	--primary: #000;
 	--primary1: #000;
 	--secondary: #000;
+	color-scheme: light;
 }
 
 [data-theme="dark"] {
@@ -32,11 +32,24 @@
 	--primary: #fff;
 	--primary1: #fff;
 	--secondary: #fff;
+	color-scheme: dark;
 }
 
 /* ==================== General ==================== */
 * {
 	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+:focus-visible {
+	outline: 2px dashed var(--text);
+	outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+	html { scroll-behavior: auto; }
+	* { transition: none !important; }
 }
 
 
@@ -168,7 +181,7 @@ header {
     font-size: 1.5rem;
     font-weight: 500;
 	text-decoration: none;
-	font-style: bold;
+	font-weight: 700;
 	color: var(--text);
 }
 .vintellx a, .vintellx a:visited {
@@ -224,12 +237,17 @@ header {
     flex-direction: column;
     cursor: pointer;
     margin-left: 10px;
+    background: none;
+    border: none;
+    padding: 0;
 }
 .menuIconLine {
+    display: block;
     width: 25px;
     height: 3px;
     background-color: var(--color1);
     margin: 4px 0;
+    transition: transform 0.3s, opacity 0.3s;
 }
 .themeToggle {
     background: none;
@@ -241,8 +259,11 @@ header {
 .themeToggle svg {
     width: 24px;
     height: 24px;
-    fill: var(--color1);
 }
+/* dark mode shows the sun (click to go light), light mode shows the moon */
+.themeToggle .sun { display: none; }
+[data-theme="dark"] .themeToggle .sun { display: block; }
+[data-theme="dark"] .themeToggle .moon { display: none; }
 
 /* ==================== Buttons ==================== */
 .inlineblock {
@@ -332,9 +353,7 @@ header {
   font-size: 0.85rem;
 }
 .mail{
-	width: auto-adjust;
 	font-size: 0.87rem;
-	height: auto-adjust;
 	color: var(--text);
 	font-weight: 310;
 }
@@ -403,7 +422,8 @@ header {
 	margin-bottom: 0rem;
 }
 .blog-tags{
-	margin-top: -1rem;
+	margin-top: 0.6rem;
+	margin-bottom: 1.8rem;
 }
 .dispsmall {
 	font-size: 1.7rem;
@@ -424,6 +444,9 @@ header {
 }
 .blogTexto {
 	text-align: justify;
+}
+.subHead-1, .subHead-2, .subHead-3 {
+	scroll-margin-top: 130px;
 }
 .subHead-1 {
 	font-size: 1.7rem;
@@ -632,18 +655,12 @@ code {
         background-color: var(--bg-color);
         text-align: left;
         padding: 0.5rem 1px;
-		transition: max-height 0.3s ease-in-out;
 		border-bottom: 1px solid var(--color1);
     }
 
     .navMenu.active {
         display: flex !important;
-		transition: max-height 0.5s scroll-behavior;
     }
-	.navMenu.close {
-		display: none;
-		transition: max-height 0.5s scroll-behavior;
-	}
 
     .menuIcon {
         display: block;
@@ -656,26 +673,11 @@ code {
 
     .menuIcon.active .menuIconLine:nth-child(1) {
         transform: translateY(8px) rotate(45deg);
-		transition: transform 0.3s;
     }
 
     .menuIcon.active .menuIconLine:nth-child(3) {
         transform: translateY(-8px) rotate(-45deg);
-		transition: transform 0.3s;
     }
-	.menuIcon.close .menuIconLine:nth-child(1) {
-		transform: translateY(0px) rotate(0deg);
-		transition: transform 0.3s;
-	}
-
-	.menuIcon.close .menuIconLine:nth-child(3) {
-		transform: translateY(0px) rotate(0deg);
-		transition: transform 0.3s;
-	}
-	.menuIcon.close .menuIconLine:nth-child(2) {
-		opacity: 1;
-		transition: opacity 0.3s;
-	}
 	.song-title {
 		font-size: 1.9rem;
 	}
@@ -713,7 +715,7 @@ code {
 	.blog-desc {
 		font-size: 1.1rem;
 	}
-	.bog-info {
+	.blog-info {
 		font-size: 0.9rem;
 	}
 }
