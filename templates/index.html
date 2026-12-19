@@ -1,19 +1,37 @@
 {% extends "base.html" %}
+{% block title %}Vinayak Pandey (VintellX) | Computer Science &amp; Machine Learning{% endblock %}
 {% block canonical %}/{% endblock %}
 {% block head %}
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Vinayak Pandey (VintellX)",
-        "url": "https://vintellx.com",
-        "image": "https://vintellx.com/static/assets/Vin.jpg",
-        "description": "Personal website of Vinayak Pandey, a CSE student with a focus on Deep Learning and AI. Explore blog posts, projects, and more.",
-        "author": {
-            "@type": "Person",
-            "name": "Vinayak Pandey",
-            "url": "https://vintellx.com/about"
-        }
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": "https://vintellx.com/#website",
+                "name": "VintellX",
+                "url": "https://vintellx.com",
+                "description": "Personal site of Vinayak Pandey (VintellX), a computer science engineer from India working on the math and systems side of ML. Blog, projects and more.",
+                "author": {"@id": "https://vintellx.com/#person"}
+            },
+            {
+                "@type": "Person",
+                "@id": "https://vintellx.com/#person",
+                "name": "Vinayak Pandey",
+                "alternateName": "VintellX",
+                "url": "https://vintellx.com",
+                "image": "https://vintellx.com/static/assets/Vin.jpg",
+                "jobTitle": "Computer Science Engineer",
+                "nationality": "Indian",
+                "knowsAbout": ["Machine Learning", "Representation Learning", "Transformers", "Graph Neural Networks", "Computer Vision", "Speech and Signal Processing", "ML Systems"],
+                "sameAs": [
+                    "https://github.com/VintellX",
+                    "https://linkedin.com/in/VintellX",
+                    "https://keybase.io/vinayakpandey",
+                    "https://www.youtube.com/@VintellX"
+                ]
+            }
+        ]
     }
     </script>
 {% endblock %}
@@ -21,13 +39,17 @@
 			<section class="hero">
 				<div class="hero-text">
 					<h1 class="hero-name">Vinayak<br>Pandey</h1>
-					<p class="texto hero-bio">I am a final-year B.Tech student in Computer Science and Engineering with a keen interest in Deep Learning and Artificial Intelligence. I am especially interested in the mathematical underpinnings of neural networks and how theoretical concepts are implemented in working models.</p>
-					<p class="texto">Areas of Interest:</p>
+					<h2 class="display2">About Me</h2>
+					<p class="texto hero-bio">I am Vinayak Pandey, a Computer Science engineer from India who tends to follow curiosity wherever it leads. I taught myself programming in middle school, and I have been picking up new parts of computing on my own ever since. Over the years, I explored Linux systems, kernel development, cybersecurity, cloud computing, and web development, trying to see how the different layers of software fit together.</p>
+					<p class="texto hero-bio">Eventually, all of that exploration landed on machine learning. What kept me there is how directly theory turns into working software. These days, most of my focus goes into the mathematical and systems side of ML, understanding how models actually work beneath high-level libraries.</p>
+					<h2 class="display2 interests">Areas of Interest</h2>
 					<ul class="btn-ul">
-						<li class="inlineblock button4">Convolutional Neural Networks</li>
-						<li class="inlineblock button4">Recurrent Neural Networks</li>
+						<li class="inlineblock button4">Representation Learning</li>
+						<li class="inlineblock button4">Transformers, Attention &amp; Sequence Modeling</li>
 						<li class="inlineblock button4">Graph Neural Networks</li>
-						<li class="inlineblock button4">Reinforcement Learning</li>
+						<li class="inlineblock button4">Convolutional Neural Networks &amp; Computer Vision</li>
+						<li class="inlineblock button4">Audio, Speech &amp; Signal Processing</li>
+						<li class="inlineblock button4">Model Optimization &amp; ML Systems</li>
 					</ul>
 				</div>
 				<aside class="hero-side">

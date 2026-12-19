@@ -1,10 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <!-- Google tag, kept at the very top of <head> on purpose, on every page not just home so blog reads get counted too -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N5XCHM26"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}VintellX | Vinayak Pandey{% endblock %}</title>
-    <meta name="description" content="{% block description %}Personal website of Vinayak Pandey, a CSE student with a focus on Deep Learning and AI. Explore blog posts, projects, and more.{% endblock %}">
+    <meta name="author" content="Vinayak Pandey">
+    <meta name="description" content="{% block description %}Personal site of Vinayak Pandey (VintellX), a computer science engineer from India working on the math and systems side of ML. Blog, projects and more.{% endblock %}">
     <link rel="canonical" href="{{ site }}{% block canonical %}{{ request.path }}{% endblock %}">
 
     <meta property="og:site_name" content="VintellX">
@@ -13,10 +21,16 @@
     <meta property="og:description" content="{{ self.description() }}">
     <meta property="og:url" content="{{ site }}{{ self.canonical() }}">
     <meta property="og:image" content="{{ site }}{{ url_for('static', filename='assets/Vin.jpg') }}">
+    <meta property="og:image:alt" content="Vinayak Pandey (VintellX)">
+    <meta property="og:locale" content="en_IN">
     <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ self.title() }}">
+    <meta name="twitter:description" content="{{ self.description() }}">
+    <meta name="twitter:image" content="{{ site }}{{ url_for('static', filename='assets/Vin.jpg') }}">
 
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
-    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="48x48">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
 
     <script>
         // theme goes on before the first paint, otherwise dark mode folks get flashbanged on every single page

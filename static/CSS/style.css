@@ -405,7 +405,14 @@ header {
 	margin: 0 0 1.5rem 0;
 }
 .hero-bio {
-	font-size: 1.35rem;
+	font-size: 1.25rem;
+}
+.hero-text .display2 {
+	margin: 0 0 0.6rem 0;
+	color: var(--accent);
+}
+.hero-text .interests {
+	margin-top: 1.8rem;
 }
 .hero-side {
 	padding-top: 0.5rem;
@@ -1153,6 +1160,20 @@ pre code {
 }
 
 /* ==================== Print: just the words please ==================== */
+/* long interest chips on a phone: smaller, left aligned and not so pill-shaped, so the ones that still wrap don't look like blobs */
+@media (max-width: 576px) {
+	.hero .btn-ul .button4 {
+		font-size: 0.85rem;
+		padding: 0.2rem 0.75rem;
+		border-radius: 14px;
+		text-align: left;
+		line-height: 1.4;
+	}
+	.hero .btn-ul li {
+		margin-bottom: 0.5rem;
+	}
+}
+
 @media print {
 	header, footer, #progress, .totop, .copybtn, .mobiletoc, .mobileonly, .postnav, .stickyRule, .hideonmobile, .anchor {
 		display: none !important;
