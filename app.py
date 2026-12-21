@@ -67,12 +67,17 @@ def blogo(blog_id):
     i = allblogs.index(blog)
     newer = allblogs[i - 1] if i > 0 else None
     older = allblogs[i + 1] if i + 1 < len(allblogs) else None
+    # every post gets its own preview picture from makeog.py, the default one is the fallback for a post I forgot to draw
+    ogimg = f'assets/og/{blog_id}.png'
+    if not os.path.exists(os.path.join(BASEDIR, 'static', ogimg)):
+        ogimg = 'assets/og/default.png'
     # for google, so my posts show up as posts and not as "some page"
     ldjson = json.dumps({
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         "headline": blog['title'],
         "description": blog['description'],
+        "image": f"{SITE}/static/{ogimg}",
         "datePublished": iso_date(blog),
         "keywords": ", ".join(blog['info']['tags']),
         "url": f"{SITE}/blog/{blog_id}",
@@ -80,7 +85,7 @@ def blogo(blog_id):
     }).replace('</', '<\\/')
     return render_template('blogbase.html', body=body, hasmath=hasmath, title=blog['title'], description=blog['description'],
                            date=blog['info']['date'], readtime=blog['info']['readtime'],
-                           tags=blog['info']['tags'], ldjson=ldjson, newer=newer, older=older)
+                           tags=blog['info']['tags'], ldjson=ldjson, ogimg=ogimg, newer=newer, older=older)
 
 @app.route('/blog/tags/<tag>')
 def blogTag(tag):

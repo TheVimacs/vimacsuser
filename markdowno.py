@@ -3,6 +3,7 @@
 import html
 import os
 import re
+import struct
 import markdown
 from markdown.preprocessors import Preprocessor
 from markdown.extensions import Extension
@@ -10,6 +11,7 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
 from pygments.util import ClassNotFound
+from blogo import BASEDIR
 
 # what the label above a code block says. anything not in here just gets .upper()'d
 LANGNAMES = {'cpp': 'C++', 'c++': 'C++', 'python': 'Python', 'py': 'Python', 'bash': 'Bash', 'sh': 'Bash',
@@ -54,10 +56,40 @@ def codebox(m):
             '<button type="button" class="copybtn">copy</button></div>'
             f'<pre><code class="language-{lang}">' + highlight_code(code, lang) + '</code></pre></div>')
 
+# so the page doesn't jump around while an image loads, I need width and height on every <img>. reading them from the file header keeps pillow off the server
+def imgsize(src):
+    if not src.startswith('/static/'):
+        return None
+    try:
+        with open(os.path.join(BASEDIR, src.lstrip('/')), 'rb') as f:
+            head = f.read(26)
+            if head[:8] == b'\x89PNG\r\n\x1a\n':
+                return struct.unpack('>II', head[16:24])
+            if head[:2] == b'\xff\xd8':   # jpeg: hop from marker to marker until the one that holds the size
+                f.seek(2)
+                while True:
+                    marker, size = struct.unpack('>xBH', f.read(4))
+                    if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                        h, w = struct.unpack('>xHH', f.read(5))
+                        return w, h
+                    f.seek(size - 2, 1)
+    except (OSError, struct.error):
+        pass
+    return None
+
+def sizedimg(m):
+    tag = m.group(0)
+    if ' width=' in tag:
+        return tag
+    size = imgsize(m.group(1))
+    dims = f' width="{size[0]}" height="{size[1]}"' if size else ''
+    return tag[:-1].rstrip('/ ') + f'{dims} loading="lazy" decoding="async">'
+
 def prettify(body):
     # old posts and new posts both end up here, so they look the same
     body = CODEO.sub(codebox, body)
     # tables and wide stuff would otherwise break the layout on phones
+    body = re.sub(r'<img [^>]*?src="([^"]+)"[^>]*>', sizedimg, body)
     body = body.replace('<table>', '<div class="tablebox"><table>').replace('</table>', '</table></div>')
     return body
 

@@ -44,7 +44,7 @@ o_t &= \sigma(W_o x_t + U_o h_{t-1} + b_o), \\
 h_t &= o_t \odot \tanh(c_t)
 \end{aligned}
 $$
-![Fig. 1](/static/assets/concomitant/lstm-math-fig1.png)  
+![Fig. 1: an LSTM cell. h(t-1) and x(t) go into the input, forget, candidate and output gates, which update the cell state c(t-1) to c(t) and produce the hidden state h(t)](/static/assets/concomitant/lstm-math-fig1.png)  
 `:?` Feeling lost? Don’t panic, it’ll all make sense soon enough. `(smile.png)`
 
 Here \(\sigma(\cdot)\) is the sigmoid function, \(\tanh(\cdot)\) is hyperbolic tangent, and \(\odot\) denotes elementwise multiplication. 

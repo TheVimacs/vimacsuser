@@ -2,6 +2,8 @@
 {% block title %}{{ title }} | VintellX{% endblock %}
 {% block description %}{{ description }}{% endblock %}
 {% block ogtype %}article{% endblock %}
+{% block ogimage %}{{ site }}{{ url_for('static', filename=ogimg) }}{% endblock %}
+{% block ogalt %}{{ title }}{% endblock %}
 {% block head %}
     <script type="application/ld+json">
     {{ ldjson | safe }}

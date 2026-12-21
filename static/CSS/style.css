@@ -749,6 +749,12 @@ pre code {
 	max-width: 100%;
 	height: auto;
 }
+/* a long equation scrolls sideways inside its own box instead of pushing the whole page wider on a phone */
+.md mjx-container[display="true"] {
+	max-width: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+}
 .md hr {
 	border: none;
 	border-top: 1px solid var(--line);

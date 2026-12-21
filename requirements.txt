@@ -3,3 +3,8 @@ gunicorn==23.0.0
 Markdown==3.11.4
 Pygments==2.21.0
 requests==2.32.3
+
+# only makeog.py (the link preview pictures) needs these, the site itself runs fine without them
+brotli==1.2.1
+fonttools==4.69.1
+pillow==13.0.0
