@@ -28,6 +28,7 @@
     <meta name="twitter:description" content="{{ self.description() }}">
     <meta name="twitter:image" content="{{ site }}{{ url_for('static', filename='assets/Vin.jpg') }}">
 
+    <link rel="alternate" type="application/rss+xml" title="VintellX | Blog" href="{{ url_for('feed') }}">
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="48x48">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
@@ -93,7 +94,7 @@
     </div>
     <script src="{{ url_for('static', filename='JS/script.js') }}"></script>
     <footer class="cool-a">
-        {{ years }} © Vinayak Pandey (<a href="https://github.com/VintellX">VintellX</a>) ; my <a href="https://github.com/VintellX/vintellx-website">code</a> is free to use with attributes.
+        {{ years }} © Vinayak Pandey (<a href="https://github.com/VintellX">VintellX</a>) ; my <a href="https://github.com/VintellX/vintellx-website">code</a> is free to use with attributes ; <a href="{{ url_for('feed') }}">rss</a>.
     </footer>
 </body>
 </html>

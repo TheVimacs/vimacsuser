@@ -4,10 +4,11 @@
 import os
 import json
 from datetime import date
+from xml.sax.saxutils import escape
 from flask import Flask, render_template, abort, url_for, Response, make_response
 from markupsafe import Markup
 from xdspotify import nowPlaying
-from blogo import BASEDIR, load_json, load_blogs, find_blog, tags_count, iso_date
+from blogo import BASEDIR, load_json, load_blogs, find_blog, tags_count, iso_date, rfc822_date
 from markdowno import md_to_html, prettify
 
 SITE = "https://vintellx.com"
@@ -139,6 +140,31 @@ def sitemap():
             xml += f'<lastmod>{lastmod}</lastmod>'
         xml += '</url>\n'
     return Response(xml + '</urlset>\n', mimetype='application/xml')
+
+# rss for the people who still have a feed reader (respect). only title + description go in, the full post is one click away
+@app.route('/feed.xml')
+def feed():
+    blogs = load_blogs()
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
+    xml += '  <title>VintellX | Blog</title>\n'
+    xml += f'  <link>{SITE}{url_for("blog")}</link>\n'
+    xml += '  <description>Machine learning, math and systems posts by Vinayak Pandey (VintellX).</description>\n'
+    xml += '  <language>en</language>\n'
+    xml += f'  <atom:link href="{SITE}{url_for("feed")}" rel="self" type="application/rss+xml"/>\n'
+    if blogs:
+        xml += f'  <lastBuildDate>{rfc822_date(blogs[0])}</lastBuildDate>\n'
+    for blog in blogs:
+        link = f'{SITE}{url_for("blogo", blog_id=blog["id"])}'
+        xml += '  <item>\n'
+        xml += f'    <title>{escape(blog["title"])}</title>\n'
+        xml += f'    <link>{escape(link)}</link>\n'
+        xml += f'    <guid isPermaLink="true">{escape(link)}</guid>\n'
+        xml += f'    <pubDate>{rfc822_date(blog)}</pubDate>\n'
+        xml += f'    <description>{escape(blog["description"])}</description>\n'
+        for tagItem in blog['info']['tags']:
+            xml += f'    <category>{escape(tagItem)}</category>\n'
+        xml += '  </item>\n'
+    return Response(xml + '</channel>\n</rss>\n', mimetype='application/rss+xml')
 
 if __name__ == '__main__':
     app.run(debug=True)

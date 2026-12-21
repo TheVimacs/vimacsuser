@@ -2,7 +2,8 @@
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
+from email.utils import format_datetime
 
 # paths come from where this file lives, not from wherever gunicorn decides to wake up
 BASEDIR = os.path.dirname(os.path.abspath(__file__))
@@ -37,3 +38,8 @@ def tags_count():
 # "July 26, 2026" is for humans, sitemaps and google want 2026-07-26
 def iso_date(blog):
     return datetime.strptime(blog['info']['date'], '%B %d, %Y').date().isoformat()
+
+# and rss readers want the email style "Sun, 26 Jul 2026 00:00:00 +0000", because of course they do
+def rfc822_date(blog):
+    day = datetime.strptime(blog['info']['date'], '%B %d, %Y').replace(tzinfo=timezone.utc)
+    return format_datetime(day)
