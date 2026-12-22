@@ -43,3 +43,17 @@ def iso_date(blog):
 def rfc822_date(blog):
     day = datetime.strptime(blog['info']['date'], '%B %d, %Y').replace(tzinfo=timezone.utc)
     return format_datetime(day)
+
+# other posts that share tags with this one, most shared tags first. ties go to the newer post since blogs.json is newest first
+# skip is for the posts already sitting in the newer/older links, no point showing the same title twice
+def related_blogs(blog, skip=(), limit=3):
+    mine = set(blog['info']['tags'])
+    scored = []
+    for other in load_blogs():
+        if other['id'] == blog['id'] or other['id'] in skip:
+            continue
+        shared = [tagItem for tagItem in other['info']['tags'] if tagItem in mine]
+        if shared:
+            scored.append((other, shared))
+    scored.sort(key=lambda pair: len(pair[1]), reverse=True)   # sort is stable, so newest stays first on ties
+    return scored[:limit]

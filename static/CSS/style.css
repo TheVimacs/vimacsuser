@@ -834,6 +834,39 @@ pre code {
 }
 
 /* where a post ends: newer on the left, older on the right */
+/* "more like this" sits between the post and the newer/older links */
+.related {
+	margin-top: 3rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--line);
+}
+.related ul {
+	list-style: none;
+	margin: 0.6rem 0 0 0;
+	padding: 0;
+}
+.related li {
+	margin-bottom: 1rem;
+}
+.related-title {
+	display: block;
+	color: var(--text);
+	font-size: 1.25rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.25;
+	text-decoration: none;
+}
+.related-title:hover {
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+}
+.related-why {
+	font-size: 0.9rem;
+	color: var(--muted);
+}
 .postnav {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
@@ -1201,7 +1234,7 @@ pre code {
 }
 
 @media print {
-	header, footer, #progress, .totop, .copybtn, .mobiletoc, .mobileonly, .postnav, .stickyRule, .hideonmobile, .anchor {
+	header, footer, #progress, .totop, .copybtn, .mobiletoc, .mobileonly, .postnav, .related, .stickyRule, .hideonmobile, .anchor {
 		display: none !important;
 	}
 	.main {

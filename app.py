@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape
 from flask import Flask, render_template, abort, url_for, Response, make_response
 from markupsafe import Markup
 from xdspotify import nowPlaying
-from blogo import BASEDIR, load_json, load_blogs, find_blog, tags_count, iso_date, rfc822_date
+from blogo import BASEDIR, load_json, load_blogs, find_blog, tags_count, iso_date, rfc822_date, related_blogs
 from markdowno import md_to_html, prettify
 
 SITE = "https://vintellx.com"
@@ -83,9 +83,13 @@ def blogo(blog_id):
         "url": f"{SITE}/blog/{blog_id}",
         "author": {"@type": "Person", "name": "Vinayak Pandey", "url": f"{SITE}/about"},
     }).replace('</', '<\\/')
+    # "more like this" is parked until I have enough posts for it to say something new. to bring it back: uncomment the first line, delete the second
+    # related = related_blogs(blog, skip=[p['id'] for p in (newer, older) if p])
+    related = []
     return render_template('blogbase.html', body=body, hasmath=hasmath, title=blog['title'], description=blog['description'],
                            date=blog['info']['date'], readtime=blog['info']['readtime'],
-                           tags=blog['info']['tags'], ldjson=ldjson, ogimg=ogimg, newer=newer, older=older)
+                           tags=blog['info']['tags'], ldjson=ldjson, ogimg=ogimg, newer=newer, older=older,
+                           related=related)
 
 @app.route('/blog/tags/<tag>')
 def blogTag(tag):

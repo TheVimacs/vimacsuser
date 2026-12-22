@@ -30,6 +30,19 @@
 						<ul class="toc cool-a"></ul>
 					</details>
 					{{ body }}
+					{% if related %}
+					<section class="related" aria-labelledby="related-h">
+						<h2 class="display2" id="related-h">More like this</h2>
+						<ul>
+							{% for post, shared in related %}
+							<li>
+								<a class="related-title" href="{{ url_for('blogo', blog_id=post.id) }}">{{ post.title }}</a>
+								<span class="related-why">also about {{ shared | join(', ') }}</span>
+							</li>
+							{% endfor %}
+						</ul>
+					</section>
+					{% endif %}
 					<nav class="postnav" aria-label="More posts">
 						{% if newer %}
 						<a class="postnav-newer" href="{{ url_for('blogo', blog_id=newer.id) }}">
