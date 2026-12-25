@@ -23,8 +23,11 @@
 				<div class="col-8">
 					<ol>
 						{% for project in projects %}
-						<li class="proj-li"> <p class="project-title cool-a"> {{ project.title }} </p>
+						<li class="proj-li"> <p class="project-title cool-a"> {{ project.title }}{% if project.paper %} <span class="papertag">research paper</span>{% endif %} </p>
 							<p class="project-desc"><i> {{ project.description }} </i></p>
+							{% if project.paper %}
+							<p class="project-paper">Published: {{ project.paper.citation }}</p>
+							{% endif %}
 							<p class="project-links">
 								{% for key, label in [('youtube', 'Youtube'), ('web', 'Web'), ('github', 'Github')] %}
 								{% if project.links[key] %}
@@ -33,6 +36,9 @@
 								<span class="button3 button-small chip-off"><s>{{ label }}</s></span>
 								{% endif %}
 								{% endfor %}
+								{% if project.paper %}
+								<a class="button3 button-small" href="{{ project.paper.doi }}">Paper</a>
+								{% endif %}
 							</p>
 						</li>
 						{% endfor %}

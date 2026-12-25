@@ -24,6 +24,10 @@
       "web": null,
       "github": "https://github.com/VintellX/VeriVoice",
 	  "youtube": null
+    },
+    "paper": {
+      "citation": "Pandey et al. (2025), DECON 2025, IEEE",
+      "doi": "https://doi.org/10.1109/DECON67170.2025.11447647"
     }
   },
   {

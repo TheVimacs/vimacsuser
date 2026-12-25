@@ -530,6 +530,25 @@ ol:has(> .blog-li), ol:has(> .proj-li) {
 	margin: 0 0 0.6rem 0;
 	color: var(--muted);
 }
+/* the little "research paper" pill next to a project title, and the citation line under its description */
+.papertag {
+	display: inline-block;
+	vertical-align: middle;
+	margin-left: 0.5rem;
+	padding: 0 0.6rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 1.6;
+	color: var(--accent);
+	border: 2px solid var(--accent);
+	border-radius: 50px;
+}
+.project-paper {
+	margin: 0 0 0.6rem 0;
+	font-family: var(--font-text);
+	font-size: 1rem;
+	color: var(--muted);
+}
 .project-links {
 	margin: 0.6rem 0 0 0;
 }
