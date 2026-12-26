@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}VintellX | Blog{% endblock %}
-{% block description %}Personal blog of Vinayak Pandey, a computer science engineer working on machine learning. Explore blog posts on various topics.{% endblock %}
+{% block description %}Posts by Vinayak Pandey on the math and systems side of machine learning: autograd, LSTMs, C++ debugging and more.{% endblock %}
 {% block ogimage %}{{ site }}{{ url_for('static', filename='assets/og/blog.png') }}{% endblock %}
 {% block ogalt %}Personal Blog{% endblock %}
 {% block head %}
@@ -10,17 +10,17 @@
         "@type": "Blog",
         "name": "Vinayak Pandey (VintellX) | Blog",
         "url": "https://vintellx.com/blog",
-        "description": "Personal blog of Vinayak Pandey, a computer science engineer working on machine learning. Explore blog posts on various topics.",
+        "description": "Posts by Vinayak Pandey on the math and systems side of machine learning: autograd, LSTMs, C++ debugging and more.",
         "author": {
             "@type": "Person",
             "name": "Vinayak Pandey",
-            "url": "https://vintellx.com/about"
+            "url": "https://vintellx.com/"
         }
     }
     </script>
 {% endblock %}
 {% block content %}
-			<h3 class="display"> Personal Blog <a class="rss" href="{{ url_for('feed') }}" title="Follow with a feed reader">RSS</a></h3>
+			<h1 class="display"> Personal Blog <a class="rss" href="{{ url_for('feed') }}" title="Follow with a feed reader">RSS</a></h1>
 			<div class="row">
 				<div class="col-8">
 					<ol>

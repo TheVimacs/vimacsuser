@@ -8,6 +8,9 @@
     <script type="application/ld+json">
     {{ ldjson | safe }}
     </script>
+    <script type="application/ld+json">
+    {{ crumbs | safe }}
+    </script>
     {% if hasmath %}
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
     {% endif %}
@@ -43,6 +46,14 @@
 						</ul>
 					</section>
 					{% endif %}
+					<aside class="postend">
+						<p class="postend-text">Liked this one? New posts show up in the RSS feed, and the code behind my projects is on GitHub.</p>
+						<p class="postend-links">
+							<a class="button1 button-small" href="{{ url_for('feed') }}">Follow with RSS</a>
+							<a class="button3 button-small" href="https://github.com/VintellX">GitHub</a>
+							<a class="button3 button-small" href="{{ url_for('projects') }}">My projects</a>
+						</p>
+					</aside>
 					<nav class="postnav" aria-label="More posts">
 						{% if newer %}
 						<a class="postnav-newer" href="{{ url_for('blogo', blog_id=newer.id) }}">

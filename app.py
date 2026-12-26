@@ -5,7 +5,7 @@ import os
 import json
 from datetime import date
 from xml.sax.saxutils import escape
-from flask import Flask, render_template, abort, url_for, Response, make_response
+from flask import Flask, render_template, abort, url_for, Response, make_response, redirect
 from markupsafe import Markup
 from xdspotify import nowPlaying
 from blogo import BASEDIR, load_json, load_blogs, find_blog, tags_count, iso_date, rfc822_date, related_blogs
@@ -15,6 +15,13 @@ SITE = "https://vintellx.com"
 POSTSDIR = os.path.join(BASEDIR, 'templates/blogo')
 
 app = Flask(__name__)
+# /blog/ and /blog are the same page, not a 404 for the one with the slash
+app.url_map.strict_slashes = False
+
+# static files used to be re-checked on every visit. fonts never change (a year), css/js/pictures get a day
+def static_age(filename):
+    return 31536000 if filename and filename.startswith('fonts/') else 86400
+app.get_send_file_max_age = static_age
 
 # every template wants these, so they live here instead of 7 copy pastes. (the footer said 2025 in 2026, ouch)
 @app.context_processor
@@ -26,14 +33,17 @@ def globalo():
 def nothere(e):
     return render_template('404.html'), 404
 
-# the decorator at the bottom gets registered first, and url_for() picks the first one.
-# so '/' goes last or every "About Me" link ends up as /about. took me a while to find that one
-@app.route('/about')
-@app.route('/index')
+# '/' is the only real home. /about and /index used to share this function (and url_for picked /about, fun times), now they redirect, see oldhome()
 @app.route('/')
 def index():
     # blogs.json is newest first, so [0] is the latest. home shows it so the site doesn't look dead
     return render_template('index.html', latest=load_blogs()[0])
+
+# the old addresses still work, but they send people (and google) to the one real home page
+@app.route('/about')
+@app.route('/index')
+def oldhome():
+    return redirect(url_for('index'), 301)
 
 @app.route('/blog')
 def blog():
@@ -81,14 +91,24 @@ def blogo(blog_id):
         "datePublished": iso_date(blog),
         "keywords": ", ".join(blog['info']['tags']),
         "url": f"{SITE}/blog/{blog_id}",
-        "author": {"@type": "Person", "name": "Vinayak Pandey", "url": f"{SITE}/about"},
+        "author": {"@type": "Person", "name": "Vinayak Pandey", "url": f"{SITE}/"},
+        "mainEntityOfPage": f"{SITE}/blog/{blog_id}",
+    }).replace('</', '<\\/')
+    crumbs = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": f"{SITE}/blog"},
+            {"@type": "ListItem", "position": 3, "name": blog['title']},
+        ],
     }).replace('</', '<\\/')
     # "more like this" is parked until I have enough posts for it to say something new. to bring it back: uncomment the first line, delete the second
     # related = related_blogs(blog, skip=[p['id'] for p in (newer, older) if p])
     related = []
     return render_template('blogbase.html', body=body, hasmath=hasmath, title=blog['title'], description=blog['description'],
                            date=blog['info']['date'], readtime=blog['info']['readtime'],
-                           tags=blog['info']['tags'], ldjson=ldjson, ogimg=ogimg, newer=newer, older=older,
+                           tags=blog['info']['tags'], ldjson=ldjson, crumbs=crumbs, ogimg=ogimg, newer=newer, older=older,
                            related=related)
 
 @app.route('/blog/tags/<tag>')
@@ -141,7 +161,8 @@ def sitemap():
     # (path, lastmod), only blogs have a date, the rest of the pages are whenever I feel like it
     urls = [(url_for(page), None) for page in ('index', 'projects', 'pubkey', 'blog', 'spotify')]
     urls += [(url_for('blogo', blog_id=blog['id']), iso_date(blog)) for blog in load_blogs()]
-    urls += [(url_for('blogTag', tag=tagItem), None) for tagItem in tags_count()]
+    # tags with one post are noindex (see blogtag.html), so they stay out of the sitemap too
+    urls += [(url_for('blogTag', tag=tagItem), None) for tagItem, n in tags_count().items() if n > 1]
 
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for path, lastmod in urls:

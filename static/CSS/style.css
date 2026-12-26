@@ -1278,3 +1278,26 @@ pre code {
 		white-space: pre-wrap;
 	}
 }
+
+/* home buttons and the little box at the end of a post */
+.cta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.7rem;
+	margin: 0.4rem 0 1.6rem;
+}
+.postend {
+	margin: 2.5rem 0 1.5rem;
+	padding: 1rem 1.2rem;
+	border: 2px solid var(--text);
+	border-radius: 8px;
+}
+.postend-text {
+	margin: 0 0 0.7rem;
+}
+.postend-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	margin: 0;
+}

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}VintellX | Projects{% endblock %}
-{% block description %}Explore the projects of Vinayak Pandey, a computer science engineer working on machine learning. Discover various projects and their details.{% endblock %}
+{% block description %}Projects by Vinayak Pandey: TensedNet, a deep learning framework in C++, VinMail, VeriVoice (published paper), Gesture2Text and this website.{% endblock %}
 {% block ogimage %}{{ site }}{{ url_for('static', filename='assets/og/projects.png') }}{% endblock %}
 {% block ogalt %}My Projects{% endblock %}
 {% block head %}
@@ -14,13 +14,23 @@
         "author": {
             "@type": "Person",
             "name": "Vinayak Pandey",
-            "url": "https://vintellx.com/about"
+            "url": "https://vintellx.com/"
         }
     }
     </script>
+    {# one ScholarlyArticle per project with a paper. "name" only shows up once projects.json has a "title" inside "paper", better no name than a made up one #}
+    {% for project in projects if project.paper %}
+    {% set art = {"@context": "https://schema.org", "@type": "ScholarlyArticle", "url": project.paper.doi, "sameAs": project.paper.doi,
+                  "author": {"@type": "Person", "name": "Vinayak Pandey", "url": "https://vintellx.com/"},
+                  "datePublished": project.paper.year | default("2025"), "publisher": {"@type": "Organization", "name": "IEEE"}} %}
+    {% if project.paper.title %}{% set _ = art.update({"name": project.paper.title, "headline": project.paper.title}) %}{% endif %}
+    <script type="application/ld+json">
+    {{ art | tojson }}
+    </script>
+    {% endfor %}
 {% endblock %}
 {% block content %}
-			<h3 class="display"> My Projects </h3>
+			<h1 class="display"> My Projects </h1>
 			<div class="row">
 				<div class="col-8">
 					<ol>
@@ -28,7 +38,7 @@
 						<li class="proj-li"> <p class="project-title cool-a"> {{ project.title }}{% if project.paper %} <span class="papertag">research paper</span>{% endif %} </p>
 							<p class="project-desc"><i> {{ project.description }} </i></p>
 							{% if project.paper %}
-							<p class="project-paper">Published: {{ project.paper.citation }}</p>
+							<p class="project-paper">{{ project.paper.citation }}</p>
 							{% endif %}
 							<p class="project-links">
 								{% for key, label in [('youtube', 'Youtube'), ('web', 'Web'), ('github', 'Github')] %}

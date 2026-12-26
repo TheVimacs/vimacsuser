@@ -97,7 +97,7 @@ def post(blog):
 # link from the site looks like it belongs together. "GPG Public Key" is too long to sit next to the sticker at this size, so it is "GPG Pub Key"
 PAGES = {
     'blog': ('Personal\nBlog', 'Machine learning, math and systems'),
-    'projects': ('My\nProjects', 'Deep learning frameworks, tools and research'),
+    'projects': ('My\nProjects', 'ML from scratch, CLI tools and a published paper'),
     'pubkey': ('GPG\nPub Key', 'Verify my signed commits and emails'),
     'spotify': ('Spotify\nPlaying', 'What HOT SINGLE am I listening to?'),
 }

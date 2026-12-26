@@ -1,7 +1,7 @@
 [
   {
     "title": "My Tensors Never Died: Hunting a shared_ptr Cycle in TensedNet",
-    "description": "How a lambda that captured its own output created a shared_ptr cycle and leaked my entire autograd graph, how I caught it with memory growth, a weak_ptr spy and LeakSanitizer, and the three-line fix.",
+    "description": "A lambda that captured its own output leaked my whole autograd graph. How I caught the shared_ptr cycle with a weak_ptr spy and LeakSanitizer.",
     "id": "shared-ptr-leak",
     "info": {
         "date": "July 26, 2026",
@@ -21,7 +21,7 @@
   },
   {
     "title": "RNNs Ghosted, LSTMs Goated: The Math Behind It",
-	"description": "This blog explains the math behind LSTMs from scratch and shows how they solve the vanishing and exploding gradient problem in vanilla RNNs. Including the intuition behind the equations along with the implementation in Python.", 
+	"description": "The math behind LSTMs from scratch: how gates fix the vanishing and exploding gradients of vanilla RNNs, with intuition and Python code.", 
 	"id": "lstm-math",
 	"info": {
 		"date": "August 12, 2025",
