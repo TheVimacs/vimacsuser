@@ -1250,6 +1250,12 @@ pre code {
 	.hero .btn-ul li {
 		margin-bottom: 0.5rem;
 	}
+	/* on a phone the title wraps over 3 lines and the pill ends up floating at the tail, so it gets its own line under the title */
+	.papertag {
+		display: block;
+		width: fit-content;
+		margin: 0.6rem 0 0 0;
+	}
 }
 
 @media print {

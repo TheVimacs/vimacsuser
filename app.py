@@ -107,14 +107,15 @@ def pubkey():
 @app.route('/projects')
 def projects():
     data = load_json(os.path.join(BASEDIR, 'static/assets/projects.json'))
-    web = github = youtube = 0
+    web = github = youtube = paper = 0
     for project in data:
         links = project.get('links', {})
+        paper += bool(project.get('paper'))
         web += bool(links.get('web'))
         github += bool(links.get('github'))
         youtube += bool(links.get('youtube'))
-    return render_template('projects.html', projects=data, total=web + github + youtube,
-                           github=github, web=web, youtube=youtube)
+    return render_template('projects.html', projects=data, total=web + github + youtube + paper,
+                           github=github, web=web, youtube=youtube, paper=paper)
 
 # never cached by the browser or whatever sits in front of the site, a "now playing" that's an hour old is a lie
 def nocache(html):

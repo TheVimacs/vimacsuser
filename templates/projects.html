@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}VintellX | Projects{% endblock %}
 {% block description %}Explore the projects of Vinayak Pandey, a computer science engineer working on machine learning. Discover various projects and their details.{% endblock %}
+{% block ogimage %}{{ site }}{{ url_for('static', filename='assets/og/projects.png') }}{% endblock %}
+{% block ogalt %}My Projects{% endblock %}
 {% block head %}
     <script type="application/ld+json">
     {
@@ -53,6 +55,9 @@
 							<li class="button2 button-medium button-mobile btn-color2"> YouTube {{ youtube }} </li>
 							<li class="button2 button-medium button-mobile btn-color2"> Web {{ web }} </li>
 							<li class="button2 button-medium button-mobile btn-color2"> Github {{ github }} </li>
+							{% if paper %}
+							<li class="button2 button-medium button-mobile btn-color2"> Paper {{ paper }} </li>
+							{% endif %}
 						</ul>
 					</div>
 				</div>

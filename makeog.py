@@ -3,7 +3,8 @@
 # I run this by hand whenever I add a post, it is not part of the site, so the server never needs any of this:
 #     pip install pillow fonttools brotli
 #     python makeog.py
-# it writes static/assets/og/default.png and one <post id>.png for every post in blogs.json.
+# it writes static/assets/og/default.png, one picture for each main page (blog, projects, pubkey, spotify)
+# and one <post id>.png for every post in blogs.json.
 # same notebook look as the site: dots, one blue pen, hard shadow, and the loss curve
 
 import json
@@ -92,6 +93,24 @@ def post(blog):
     curve(d, 520)
     return img
 
+# the main pages (blog, projects, pubkey, spotify) get the same look as a post, just the page name big and a line under it.
+# the titles are kept short ("GPG Key", not "GPG Public Key") so the Vin sticker has room on the right
+PAGES = {
+    'blog': ('Blog', 'Machine learning, math and systems'),
+    'projects': ('Projects', 'Deep learning frameworks, tools and research'),
+    'pubkey': ('GPG Key', 'Verify my signed commits and emails'),
+    'spotify': ('Spotify', 'What I am listening to right now'),
+}
+
+def page(title, sub):
+    img, d = paper()
+    d.text((70 * K, 60 * K), 'VintellX', font=font(700, 36), fill=PEN)
+    d.text((70 * K, 150 * K), title, font=font(800, 120), fill=INK)
+    d.text((72 * K, 320 * K), sub, font=font(600, 44), fill=MUTED)
+    vincard(d, 900, 70, 190)
+    curve(d, 520)
+    return img
+
 def save(img, name):
     os.makedirs(OUTDIR, exist_ok=True)
     img.resize((W, H), Image.LANCZOS).save(os.path.join(OUTDIR, name), optimize=True)
@@ -99,6 +118,8 @@ def save(img, name):
 
 if __name__ == '__main__':
     save(home(), 'default.png')
+    for name, (title, sub) in PAGES.items():
+        save(page(title, sub), name + '.png')
     with open(os.path.join(BASEDIR, 'static/assets/blogs/blogs.json')) as f:
         for blog in json.load(f):
             save(post(blog), blog['id'] + '.png')
