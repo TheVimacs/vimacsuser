@@ -71,7 +71,7 @@ def wrap(d, text, f, maxw):
 
 def home():
     img, d = paper()
-    d.text((70 * K, 70 * K), 'Vinayak\nPandey', font=font(800, 150), fill=INK, spacing=-8 * K)
+    d.text((70 * K, 70 * K), 'Vinayak\nPandey', font=font(800, 150), fill=INK, spacing=12 * K)
     d.text((72 * K, 395 * K), 'VintellX', font=font(700, 44), fill=PEN)
     d.text((72 * K, 455 * K), 'Machine learning, math and systems', font=font(600, 32), fill=MUTED)
     vincard(d, 830, 70, 260)
@@ -93,21 +93,22 @@ def post(blog):
     curve(d, 520)
     return img
 
-# the main pages (blog, projects, pubkey, spotify) get the same look as a post, just the page name big and a line under it.
-# the titles are kept short ("GPG Key", not "GPG Public Key") so the Vin sticker has room on the right
+# the main pages (blog, projects, pubkey, spotify) get the same look as the home picture, so every shared
+# link from the site looks like it belongs together. "GPG Public Key" is too long to sit next to the sticker at this size, so it is "GPG Pub Key"
 PAGES = {
-    'blog': ('Blog', 'Machine learning, math and systems'),
-    'projects': ('Projects', 'Deep learning frameworks, tools and research'),
-    'pubkey': ('GPG Key', 'Verify my signed commits and emails'),
-    'spotify': ('Spotify', 'What I am listening to right now'),
+    'blog': ('Personal\nBlog', 'Machine learning, math and systems'),
+    'projects': ('My\nProjects', 'Deep learning frameworks, tools and research'),
+    'pubkey': ('GPG\nPub Key', 'Verify my signed commits and emails'),
+    'spotify': ('Spotify\nPlaying', 'What HOT SINGLE am I listening to?'),
 }
 
-def page(title, sub):
+def page(title, sub, size=150):
+    # same layout as the home picture: two line title, VintellX in pen colour, a line, the sticker
     img, d = paper()
-    d.text((70 * K, 60 * K), 'VintellX', font=font(700, 36), fill=PEN)
-    d.text((70 * K, 150 * K), title, font=font(800, 120), fill=INK)
-    d.text((72 * K, 320 * K), sub, font=font(600, 44), fill=MUTED)
-    vincard(d, 900, 70, 190)
+    d.text((70 * K, 70 * K), title, font=font(800, size), fill=INK, spacing=12 * K)   # a bit of air, the y of Spotify was touching the l of Playing
+    d.text((72 * K, 395 * K), 'VintellX', font=font(700, 44), fill=PEN)
+    d.text((72 * K, 455 * K), sub, font=font(600, 32), fill=MUTED)
+    vincard(d, 830, 70, 260)
     curve(d, 520)
     return img
 
@@ -118,8 +119,8 @@ def save(img, name):
 
 if __name__ == '__main__':
     save(home(), 'default.png')
-    for name, (title, sub) in PAGES.items():
-        save(page(title, sub), name + '.png')
+    for name, args in PAGES.items():
+        save(page(*args), name + '.png')
     with open(os.path.join(BASEDIR, 'static/assets/blogs/blogs.json')) as f:
         for blog in json.load(f):
             save(post(blog), blog['id'] + '.png')
